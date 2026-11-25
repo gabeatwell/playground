@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Easing curve editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --ink: #15172b;
+      --muted: #565b76;
+      --line: #cdd1e1;
+      --accent: #3350ff;
+      --signal: #ffd23f;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      line-height: 1.5;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .wrap {
+      display: grid;
+      grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+      gap: clamp(1.25rem, 4vw, 3rem);
+      align-items: start;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: clamp(1rem, 3vw, 2.25rem);
+    }
+    @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
+
+    .plot {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .plot .frame { fill: none; stroke: var(--line); stroke-width: 1.5; }
+    .plot .ref { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+    .plot .arm { stroke: var(--muted); stroke-width: 1.5; }
+    .plot .curve { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+    .plot .handle {
+      fill: var(--signal);
+      stroke: var(--ink);
+      stroke-width: 2;
+      cursor: grab;
+    }
+    .plot .handle:active { cursor: grabbing; }
+    .plot .handle:focus-visible { outline: none; stroke: var(--accent); stroke-width: 4; }
+
+    h1 { margin: 0 0 0.4rem; font-size: 2rem; font-weight: 720; font-stretch: 82%; letter-spacing: -0.02em; line-height: 1.05; }
+    .lead { margin: 0 0 1.25rem; max-width: 42ch; color: var(--muted); }
+
+    .value {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.6rem 0.6rem 0.9rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .value code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.9rem; overflow-wrap: anywhere; }
+
+    button {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--ink); }
+    button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.9rem 0 1.5rem; }
+
+    .preview { display: grid; gap: 1rem; margin-bottom: 1.25rem; }
+    .track {
+      position: relative;
+      height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .dot {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      margin: -14px 0 0 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .track-inner { position: absolute; inset: 0 8px; }
+    .box {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: var(--signal);
+      border: 2px solid var(--ink);
+    }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+    .row label { font-size: 0.9rem; color: var(--muted); }
+    .row output { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .row input[type='range'] { flex: 1; min-width: 8rem; accent-color: var(--accent); }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section aria-label="Curve">
+      <svg id="plot" class="plot" viewBox="0 0 300 420" role="group" aria-label="Easing curve plot with two draggable control points">
+        <rect class="frame" x="50" y="110" width="200" height="200"/>
+        <line class="ref" x1="50" y1="310" x2="250" y2="110"/>
+        <line id="arm1" class="arm" x1="50" y1="310" x2="100" y2="290"/>
+        <line id="arm2" class="arm" x1="250" y1="110" x2="100" y2="110"/>
+        <path id="curve" class="curve" d=""/>
+        <circle id="h1" class="handle" r="11" tabindex="0" role="slider" aria-label="First control point" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.25"/>
+        <circle id="h2" class="handle" r="11" tabindex="0" role="slider" aria-label="Second control point" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.25"/>
+      </svg>
+    </section>
+
+    <section>
+      <h1>Easing curve</h1>
+      <p class="lead">Drag the yellow handles, or focus one and use the arrow keys. Hold Shift for bigger steps.</p>
+
+      <div class="value">
+        <code id="css">cubic-bezier(0.25, 0.1, 0.25, 1)</code>
+        <button id="copy" type="button">Copy</button>
+      </div>
+      <p id="status" class="sr" role="status"></p>
+
+      <div class="presets" role="group" aria-label="Presets">
+        <button type="button" data-curve="0.25,0.1,0.25,1">Ease</button>
+        <button type="button" data-curve="0.42,0,0.58,1">Ease in out</button>
+        <button type="button" data-curve="0.16,1,0.3,1">Out expo</button>
+        <button type="button" data-curve="0.34,1.56,0.64,1">Overshoot</button>
+        <button type="button" data-curve="0.7,-0.4,0.3,1.4">Anticipate</button>
+        <button type="button" data-curve="0,0,1,1">Linear</button>
+      </div>
+
+      <div class="preview" aria-hidden="true">
+        <div class="track"><div class="track-inner" id="track"><span class="dot" id="dot" style="margin-left:0"></span></div></div>
+        <div class="box" id="box"></div>
+      </div>
+
+      <div class="row">
+        <label for="dur">Duration <output id="durOut" for="dur">800 ms</output></label>
+        <input id="dur" type="range" min="200" max="2000" step="50" value="800">
+        <button id="play" class="primary" type="button">Play</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Plot geometry: the 0..1 square sits at x 50..250, y 110..310 in SVG units.
+      // Room above and below lets y overshoot between -0.5 and 1.5.
+      const S = 200, X0 = 50, Y0 = 310;
+      const Y_MIN = -0.5, Y_MAX = 1.5;
+
+      const svg = document.getElementById('plot');
+      const curve = document.getElementById('curve');
+      const handles = [
+        { n: 1, el: document.getElementById('h1'), arm: document.getElementById('arm1') },
+        { n: 2, el: document.getElementById('h2'), arm: document.getElementById('arm2') }
+      ];
+      const cssEl = document.getElementById('css');
+      const copyBtn = document.getElementById('copy');
+      const statusEl = document.getElementById('status');
+      const dot = document.getElementById('dot');
+      const box = document.getElementById('box');
+      const track = document.getElementById('track');
+      const dur = document.getElementById('dur');
+      const durOut = document.getElementById('durOut');
+      const playBtn = document.getElementById('play');
+
+      const state = { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 };
+
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      const fmt = (n) => String(+n.toFixed(2));
+      const px = (x) => X0 + x * S;
+      const py = (y) => Y0 - y * S;
+      const easing = () =>
+        `cubic-bezier(${fmt(state.x1)}, ${fmt(state.y1)}, ${fmt(state.x2)}, ${fmt(state.y2)})`;
+
+      function draw() {
+        curve.setAttribute(
+          'd',
+          `M${px(0)} ${py(0)} C${px(state.x1)} ${py(state.y1)}, ${px(state.x2)} ${py(state.y2)}, ${px(1)} ${py(1)}`
+        );
+        handles.forEach((h) => {
+          const x = state['x' + h.n];
+          const y = state['y' + h.n];
+          h.el.setAttribute('cx', px(x));
+          h.el.setAttribute('cy', py(y));
+          h.el.setAttribute('aria-valuenow', fmt(x));
+          h.el.setAttribute('aria-valuetext', `x ${fmt(x)}, y ${fmt(y)}`);
+          h.arm.setAttribute('x2', px(x));
+          h.arm.setAttribute('y2', py(y));
+        });
+        cssEl.textContent = easing();
+      }
+
+      // Playback
+      let dotAnim, boxAnim, playTimer;
+
+      function play() {
+        const ms = Number(dur.value);
+        const travel = Math.max(0, track.clientWidth - dot.offsetWidth);
+        const ease = easing();
+        if (dotAnim) dotAnim.cancel();
+        if (boxAnim) boxAnim.cancel();
+        dotAnim = dot.animate(
+          [{ transform: 'translateX(0)' }, { transform: `translateX(${travel}px)` }],
+          { duration: ms, easing: ease, fill: 'both' }
+        );
+        boxAnim = box.animate(
+          [{ transform: 'scale(0.5)', opacity: 0.25 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: ms, easing: ease, fill: 'both' }
+        );
+      }
+
+      function schedulePlay() {
+        clearTimeout(playTimer);
+        playTimer = setTimeout(play, 250);
+      }
+
+      // Pointer dragging
+      function toValue(evt) {
+        const pt = svg.createSVGPoint();
+        pt.x = evt.clientX;
+        pt.y = evt.clientY;
+        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        return {
+          x: clamp((p.x - X0) / S, 0, 1),
+          y: clamp((Y0 - p.y) / S, Y_MIN, Y_MAX)
+        };
+      }
+
+      handles.forEach((h) => {
+        h.dragging = false;
+
+        h.el.addEventListener('pointerdown', (e) => {
+          h.el.setPointerCapture(e.pointerId);
+          h.dragging = true;
+          h.el.focus();
+          e.preventDefault();
+        });
+
+        h.el.addEventListener('pointermove', (e) => {
+          if (!h.dragging) return;
+          const v = toValue(e);
+          state['x' + h.n] = v.x;
+          state['y' + h.n] = v.y;
+          draw();
+        });
+
+        const stop = () => {
+          if (!h.dragging) return;
+          h.dragging = false;
+          play();
+        };
+        h.el.addEventListener('pointerup', stop);
+        h.el.addEventListener('pointercancel', stop);
+
+        h.el.addEventListener('keydown', (e) => {
+          const step = e.shiftKey ? 0.05 : 0.01;
+          let dx = 0;
+          let dy = 0;
+          if (e.key === 'ArrowLeft') dx = -step;
+          else if (e.key === 'ArrowRight') dx = step;
+          else if (e.key === 'ArrowUp') dy = step;
+          else if (e.key === 'ArrowDown') dy = -step;
+          else return;
+          e.preventDefault();
+          state['x' + h.n] = clamp(state['x' + h.n] + dx, 0, 1);
+          state['y' + h.n] = clamp(state['y' + h.n] + dy, Y_MIN, Y_MAX);
+          draw();
+          schedulePlay();
+        });
+      });
+
+      // Presets
+      document.querySelectorAll('[data-curve]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [x1, y1, x2, y2] = btn.dataset.curve.split(',').map(Number);
+          Object.assign(state, { x1, y1, x2, y2 });
+          draw();
+          play();
+        });
+      });
+
+      // Duration and play
+      dur.addEventListener('input', () => {
+        durOut.textContent = dur.value + ' ms';
+        schedulePlay();
+      });
+      playBtn.addEventListener('click', play);
+
+      // Copy
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(easing());
+          copyBtn.textContent = 'Copied';
+          statusEl.textContent = 'Copied to clipboard';
+        } catch (err) {
+          statusEl.textContent = 'Could not copy. Select the value and copy it manually.';
+        }
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          statusEl.textContent = '';
+        }, 1500);
+      });
+
+      draw();
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setTimeout(play, 400);
+      }
+    })();
+  </script>
+</body>
+</html>

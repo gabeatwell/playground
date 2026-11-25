@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype lab</title>
+  <meta name="description" content="Small, working UI experiments built with plain HTML, CSS and JavaScript.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+  <a class="skip" href="#preview">Skip to preview</a>
+
+  <div class="lab">
+    <header class="intro">
+      <h1>Prototype lab</h1>
+      <p>Small UI experiments, each one working. Pick one and try it.</p>
+    </header>
+
+    <nav class="index" aria-label="Prototypes">
+      <ul id="list"></ul>
+    </nav>
+
+    <main class="stage" id="preview">
+      <div class="stage-bar">
+        <div class="stage-title">
+          <h2 id="stage-name"></h2>
+          <p id="stage-note"></p>
+        </div>
+        <div class="stage-tools">
+          <div class="sizes" role="group" aria-label="Preview width">
+            <button type="button" data-w="100%" aria-pressed="true">Fit</button>
+            <button type="button" data-w="820px" aria-pressed="false">Tablet</button>
+            <button type="button" data-w="390px" aria-pressed="false">Phone</button>
+          </div>
+          <a id="open" class="open" href="#" target="_blank" rel="noopener">Open full page</a>
+        </div>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="frame" title="Prototype preview"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <script src="prototypes.js"></script>
+  <script src="js/lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streaming chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg: #fafaff;
+      --surface: #ffffff;
+      --ink: #15172b;
+      --muted: #565b76;
+      --line: #d5d8e8;
+      --accent: #3350ff;
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.25rem;
+    }
+    .top h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+    .ghost {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0.35rem 0.75rem;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+    .log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.5rem 1.25rem 1.5rem;
+      scroll-behavior: smooth;
+    }
+
+    .empty { margin-top: clamp(1.5rem, 12vh, 6rem); }
+    .empty h2 { margin: 0 0 0.35rem; font-size: 1.8rem; font-weight: 720; font-stretch: 84%; letter-spacing: -0.02em; line-height: 1.1; }
+    .empty p { margin: 0 0 1.25rem; max-width: 40ch; color: var(--muted); }
+    .starters { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+    .starters button {
+      font: inherit;
+      font-size: 0.95rem;
+      padding: 0.55rem 0.9rem;
+      color: var(--ink);
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .starters button:hover { border-color: var(--accent); }
+
+    .msg { display: flex; margin: 1.1rem 0; animation: in 0.22s ease-out; }
+    .msg.user { justify-content: flex-end; }
+    .msg.user .bubble {
+      max-width: 85%;
+      padding: 0.6rem 1rem;
+      color: #fff;
+      background: var(--accent);
+      border-radius: 20px 20px 6px 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .msg.assistant .bubble {
+      max-width: 62ch;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .stopped { display: block; margin-top: 0.35rem; color: var(--muted); font-size: 0.85rem; }
+
+    .caret {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      background: var(--ink);
+      border-radius: 2px;
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    .thinking { display: inline-flex; gap: 5px; padding: 0.55rem 0; }
+    .thinking i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: bounce 1s ease-in-out infinite;
+    }
+    .thinking i:nth-child(2) { animation-delay: 0.15s; }
+    .thinking i:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+    @keyframes blink { to { visibility: hidden; } }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      margin: 0 1.25rem 1.25rem;
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    .composer textarea {
+      flex: 1;
+      max-height: 140px;
+      padding: 0.45rem 0;
+      color: inherit;
+      font: inherit;
+      resize: none;
+      background: transparent;
+      border: 0;
+      outline: none;
+    }
+    .composer textarea::placeholder { color: var(--muted); }
+    #send {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      color: #fff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+    #send:disabled { opacity: 0.35; cursor: default; }
+    #send[data-state='stop'] { background: var(--ink); }
+    #send svg { grid-area: 1 / 1; }
+    #send[data-state='send'] .icon-stop, #send[data-state='stop'] .icon-send { display: none; }
+
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .msg { animation: none; }
+      .log { scroll-behavior: auto; }
+      .caret { animation: none; }
+      .thinking i { animation: none; opacity: 0.7; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>Assistant</h1>
+      <button id="clear" class="ghost" type="button">New chat</button>
+    </header>
+
+    <div id="log" class="log" role="log" aria-label="Conversation" aria-live="off" tabindex="0">
+      <div id="empty" class="empty">
+        <h2>Ask anything</h2>
+        <p>This demo streams a prepared reply, the way a real model would. Try a starter or type your own.</p>
+        <div class="starters">
+          <button type="button">Explain easing curves</button>
+          <button type="button">Why do springs feel natural?</button>
+          <button type="button">How should an AI chat handle errors?</button>
+        </div>
+      </div>
+    </div>
+
+    <form id="form" class="composer" autocomplete="off">
+      <label class="sr" for="input">Message</label>
+      <textarea id="input" rows="1" placeholder="Message the assistant"></textarea>
+      <button id="send" type="submit" data-state="send" aria-label="Send message" disabled>
+        <svg class="icon-send" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <svg class="icon-stop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>
+      </button>
+    </form>
+    <p id="status" class="sr" role="status"></p>
+  </div>
+
+  <script>
+    (() => {
+      const REPLIES = {
+        'Explain easing curves':
+          "An easing curve describes how fast something moves at each moment of an animation. Linear motion feels mechanical because nothing in the real world starts and stops instantly.\n\nA cubic-bezier curve lets you shape that speed with two control points. Ease-out starts fast and settles gently, which suits things entering the screen. Ease-in starts slowly, which suits things leaving.\n\nA good rule: keep UI motion between 150 and 300 milliseconds, and use ease-out for anything the person just triggered.",
+        'Why do springs feel natural?':
+          "A spring has no fixed duration. It reacts to how far it has to travel and how fast it was already moving, so interrupting it halfway still looks right.\n\nSprings also overshoot slightly and settle, which mimics physical objects that have mass. That small bounce tells the eye the element has weight.\n\nIn CSS you can approximate one with the linear() easing function, or drive it from JavaScript when you need real interruption.",
+        'How should an AI chat handle errors?':
+          "Say what happened and what the person can do next, in plain words. \"The reply stopped partway. Try again?\" beats \"Something went wrong.\"\n\nKeep the partial answer visible instead of discarding it, and put the retry action right beside it. Never apologize more than once, and never blame the person.\n\nAlso make sure the stop button works at every moment, because trust in a streaming interface depends on feeling in control."
+      };
+      const FALLBACK =
+        "This is a prepared reply, so it does not respond to what you typed. The point of the demo is the interface: the thinking state, text that arrives in small pieces, scrolling that follows along only while you are at the bottom, and a stop button that works at any moment.\n\nTry the starters for longer answers, or press Stop while one is streaming.";
+
+      const log = document.getElementById('log');
+      const empty = document.getElementById('empty');
+      const form = document.getElementById('form');
+      const input = document.getElementById('input');
+      const sendBtn = document.getElementById('send');
+      const clearBtn = document.getElementById('clear');
+      const statusEl = document.getElementById('status');
+
+      let streaming = false;
+      let timer = null;
+      let active = null; // { bubble, textNode, caret }
+
+      function syncButton() {
+        sendBtn.dataset.state = streaming ? 'stop' : 'send';
+        sendBtn.setAttribute('aria-label', streaming ? 'Stop response' : 'Send message');
+        sendBtn.disabled = !streaming && !input.value.trim();
+      }
+
+      function nearBottom() {
+        return log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      }
+
+      function scrollDown() {
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function addUser(text) {
+        const msg = document.createElement('article');
+        msg.className = 'msg user';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        msg.append(bubble);
+        log.append(msg);
+        scrollDown();
+      }
+
+      function addAssistant() {
+        const msg = document.createElement('article');
+        msg.className = 'msg assistant';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        const thinking = document.createElement('span');
+        thinking.className = 'thinking';
+        thinking.setAttribute('aria-label', 'Thinking');
+        thinking.innerHTML = '<i></i><i></i><i></i>';
+        bubble.append(thinking);
+        msg.append(bubble);
+        log.append(msg);
+        scrollDown();
+        return { bubble, thinking };
+      }
+
+      function finish(stopped) {
+        clearTimeout(timer);
+        timer = null;
+        if (active) {
+          active.caret.remove();
+          if (stopped) {
+            const note = document.createElement('span');
+            note.className = 'stopped';
+            note.textContent = 'Stopped';
+            active.bubble.append(note);
+          }
+        }
+        active = null;
+        streaming = false;
+        log.setAttribute('aria-busy', 'false');
+        statusEl.textContent = stopped ? 'Response stopped' : 'Response complete';
+        syncButton();
+        input.focus();
+      }
+
+      function stream(text) {
+        const tokens = text.match(/\s+|\S+/g) || [];
+        let i = 0;
+
+        const step = () => {
+          if (i >= tokens.length) return finish(false);
+          const token = tokens[i++];
+          const stick = nearBottom();
+          active.textNode.nodeValue += token;
+          if (stick) scrollDown();
+          const pause = /[.!?]$/.test(token) ? 140 : /,$/.test(token) ? 60 : 0;
+          timer = setTimeout(step, 18 + Math.random() * 40 + pause);
+        };
+        step();
+      }
+
+      function send(text) {
+        if (streaming) return;
+        text = text.trim();
+        if (!text) return;
+
+        empty.hidden = true;
+        addUser(text);
+        input.value = '';
+        input.style.height = 'auto';
+
+        streaming = true;
+        log.setAttribute('aria-busy', 'true');
+        statusEl.textContent = 'Assistant is replying';
+        syncButton();
+
+        const { bubble, thinking } = addAssistant();
+        const reply = REPLIES[text] || FALLBACK;
+
+        timer = setTimeout(() => {
+          thinking.remove();
+          const textNode = document.createTextNode('');
+          const caret = document.createElement('span');
+          caret.className = 'caret';
+          bubble.append(textNode, caret);
+          active = { bubble, textNode, caret };
+          stream(reply);
+        }, 650);
+
+        // While thinking there is no caret yet, so give finish() something safe to use.
+        active = { bubble, textNode: document.createTextNode(''), caret: thinking };
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (streaming) {
+          finish(true);
+        } else {
+          send(input.value);
+        }
+      });
+
+      input.addEventListener('input', () => {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+        syncButton();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          if (!streaming) send(input.value);
+        }
+      });
+
+      document.querySelectorAll('.starters button').forEach((btn) => {
+        btn.addEventListener('click', () => send(btn.textContent));
+      });
+
+      clearBtn.addEventListener('click', () => {
+        if (streaming) finish(true);
+        log.querySelectorAll('.msg').forEach((m) => m.remove());
+        empty.hidden = false;
+        statusEl.textContent = 'Conversation cleared';
+        input.focus();
+      });
+
+      syncButton();
+    })();
+  </script>
+</body>
+</html>
