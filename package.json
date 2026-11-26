@@ -1,0 +1,11 @@
+{
+  "name": "playground",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "live-server --port=5200"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
