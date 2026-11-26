@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Playground — Code Editor</title>
+        <link
+            rel="stylesheet"
+            href="/node_modules/codemirror/lib/codemirror.css"
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <div class="app">
+            <header class="bar">
+                <div class="brand">
+                    <span class="dot"></span> Playground Editor
+                </div>
+
+                <a href="/" aria-label="Go back to home">Go Back</a>
+
+                <div class="actions">
+                    <button id="run" type="button">Run</button>
+                    <button id="reset" type="button">Reset</button>
+                    <button id="theme-toggle" type="button">Theme</button>
+                </div>
+            </header>
+
+            <main class="split">
+                <section class="editors">
+                    <div class="editor">
+                        <div class="editor-head">
+                            <span class="lang html">HTML</span>
+
+                            <button
+                                type="button"
+                                class="save"
+                                data-lang="html"
+                                data-file="index.html"
+                            >
+                                Save
+                            </button>
+                        </div>
+                        <div class="editor-body">
+                            <textarea id="html">
+&lt;main&gt;
+  &lt;h1&gt;Hello, editor&lt;/h1&gt;
+  &lt;p&gt;Edit HTML, CSS, and JS — the preview updates live.&lt;/p&gt;
+  &lt;button id="go"&gt;Run animation&lt;/button&gt;
+  &lt;div class="box" id="box"&gt;&lt;/div&gt;
+&lt;/main&gt;</textarea>
+                        </div>
+                    </div>
+                    <div class="editor">
+                        <div class="editor-head">
+                            <span class="lang css">CSS</span>
+
+                            <button
+                                type="button"
+                                class="save"
+                                data-lang="css"
+                                data-file="style.css"
+                            >
+                                Save
+                            </button>
+                        </div>
+                        <div class="editor-body">
+                            <textarea id="css">
+main {
+  font-family: system-ui, sans-serif;
+  padding: 24px;
+}
+button {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #e8590c;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.box {
+  margin-top: 20px;
+  width: 80px;
+  height: 80px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #6d8dff, #34d399);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.box.spin {
+  transform: rotate(360deg) scale(1.1);
+}</textarea>
+                        </div>
+                    </div>
+                    <div class="editor">
+                        <div class="editor-head">
+                            <span class="lang js">JS</span>
+
+                            <button
+                                type="button"
+                                class="save"
+                                data-lang="js"
+                                data-file="script.js"
+                            >
+                                Save
+                            </button>
+                        </div>
+                        <div class="editor-body">
+                            <textarea id="js">
+const box = document.getElementById('box');
+document.getElementById('go').addEventListener('click', () => {
+  box.classList.toggle('spin');
+});</textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <div
+                    class="divider"
+                    role="separator"
+                    aria-orientation="vertical"
+                    aria-label="Resize editor and preview"
+                ></div>
+
+                <section class="preview">
+                    <div class="preview-head">
+                        <span>Preview</span>
+                        <span id="status" class="status">Ready</span>
+                    </div>
+                    <iframe
+                        id="preview"
+                        title="Live preview"
+                        sandbox="allow-scripts allow-modals allow-popups allow-forms"
+                    ></iframe>
+                </section>
+            </main>
+        </div>
+
+        <script src="/node_modules/codemirror/lib/codemirror.js"></script>
+        <script src="/node_modules/codemirror/mode/xml/xml.js"></script>
+        <script src="/node_modules/codemirror/mode/javascript/javascript.js"></script>
+        <script src="/node_modules/codemirror/mode/css/css.js"></script>
+        <script src="/node_modules/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+        <script src="/node_modules/codemirror/addon/edit/matchbrackets.js"></script>
+        <script src="/node_modules/codemirror/addon/edit/closebrackets.js"></script>
+        <script src="/node_modules/codemirror/addon/edit/closetag.js"></script>
+        <script src="script.js" defer></script>
+    </body>
+</html>

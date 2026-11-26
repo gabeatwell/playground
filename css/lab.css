@@ -97,6 +97,7 @@ body {
         font-stretch: 80%;
         line-height: 0.95;
         letter-spacing: -0.025em;
+        padding-left: 0.85em;
 
         .lab {
             writing-mode: vertical-lr;
@@ -105,10 +106,9 @@ body {
     }
 
     p {
-        margin: 0;
-        max-width: 28ch;
         color: var(--muted);
-        transform: translateX(5em);
+        transform: translateX(7em);
+        padding-left: 0.85em;
     }
 
     span {
@@ -215,7 +215,6 @@ body {
     }
 }
 
-/* Stage */
 .stage {
     grid-column: 2;
     grid-row: 1 / span 2;
@@ -296,10 +295,14 @@ body {
 }
 
 .open {
-    color: var(--accent);
-    font-size: 0.9rem;
+    text-decoration: none;
+    font-size: clamp(1.1rem, 1.2vw, 2rem);
     font-weight: 600;
-    text-underline-offset: 3px;
+    color: var(--fg);
+
+    &:hover {
+        color: var(--accent);
+    }
 }
 
 .frame-wrap {

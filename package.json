@@ -6,6 +6,7 @@
     "dev": "live-server --port=5200"
   },
   "devDependencies": {
+    "codemirror": "5",
     "live-server": "^1.2.2"
   }
 }
