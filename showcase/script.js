@@ -60,9 +60,6 @@
         });
         onChange = (fn) =>
             Object.values(cm).forEach((ed) => ed.on("change", fn));
-        // addEventListener("resize", () =>
-        //     Object.values(cm).forEach((ed) => ed.refresh()),
-        // );
     } else {
         if (saved)
             for (const k of Object.keys(areas))
@@ -131,8 +128,8 @@
         }
     });
 
-    document.getElementById("run").addEventListener("click", render);
-    document.getElementById("reset").addEventListener("click", () => {
+    document.getElementById("run")?.addEventListener("click", render);
+    document.getElementById("reset")?.addEventListener("click", () => {
         localStorage.removeItem(CODE_KEY);
         location.reload();
     });
@@ -699,6 +696,67 @@
         editor.replaceRange(out, { line, ch: ch - tok.length }, { line, ch });
         return true;
     }
+
+    // ---- vertical resizers between the three editor panes ----
+    const editors = [...document.querySelectorAll(".editors .editor")];
+    const vdividers = [...document.querySelectorAll(".v-divider")];
+    const EH_KEY = "showcase-editor-h";
+    const MIN_E = 44;
+    let g;
+    try {
+        g = JSON.parse(localStorage.getItem(EH_KEY));
+    } catch {
+        g = null;
+    }
+
+    const applyGrow = () => {
+        editors.forEach((el, idx) => {
+            el.style.flex = "1 1 0";
+            el.style.flexGrow = g[idx];
+        });
+        if (window.CodeMirror) Object.values(cm).forEach((ed) => ed.refresh());
+    };
+
+    // always re-measure to keep the flex-grow scale consistent with current pixels
+    const measure = () => editors.map((el) => el.clientHeight || 1);
+    requestAnimationFrame(() => {
+        if (!Array.isArray(g) || g.length !== editors.length) g = measure();
+        applyGrow();
+    });
+
+    vdividers.forEach((dv) => {
+        dv.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            g = measure(); // sync scale before dragging
+            const k = Number(dv.dataset.before);
+            const startY = e.clientY;
+            const A0 = g[k];
+            const B0 = g[k + 1];
+            const pair = A0 + B0;
+            dv.setPointerCapture(e.pointerId);
+            document.body.classList.add("resizing-v");
+
+            const move = (ev) => {
+                const A = Math.min(
+                    Math.max(A0 + (ev.clientY - startY), MIN_E),
+                    pair - MIN_E,
+                );
+                g[k] = A;
+                g[k + 1] = pair - A; // pair total stays constant
+                applyGrow();
+            };
+            const up = () => {
+                dv.removeEventListener("pointermove", move);
+                dv.removeEventListener("pointerup", up);
+                dv.removeEventListener("pointercancel", up);
+                document.body.classList.remove("resizing-v");
+                localStorage.setItem(EH_KEY, JSON.stringify(g));
+            };
+            dv.addEventListener("pointermove", move);
+            dv.addEventListener("pointerup", up);
+            dv.addEventListener("pointercancel", up);
+        });
+    });
 
     render();
 })();
