@@ -1,0 +1,102 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+:root {
+    color-scheme: dark;
+    --accent: #7ee0a1;
+}
+body {
+    margin: 0;
+    background: #101114;
+    color: #f2f2f3;
+    font:
+        16px/1.5 system-ui,
+        sans-serif;
+}
+main {
+    max-width: 560px;
+    margin: auto;
+    padding: 24px 16px;
+}
+h1 {
+    margin: 0;
+}
+button {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #2a2c33;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.status {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    background: #101114;
+}
+progress {
+    flex: 1;
+    height: 8px;
+    accent-color: var(--accent);
+}
+ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+li {
+    padding: 16px;
+    border-radius: 16px;
+    background: #1a1c21;
+}
+.check {
+    display: flex;
+    gap: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+input {
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--accent);
+    flex: none;
+}
+.why {
+    margin: 6px 0 12px;
+    color: #b4b6be;
+}
+.lane {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #b4b6be;
+}
+.track {
+    position: relative;
+    height: 32px;
+}
+.dot {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #ff7a59;
+}
+.good .dot {
+    background: var(--accent);
+}

@@ -3,6 +3,13 @@
 // <meta name="description|tags|date">, then run:  node scripts/build-manifest.mjs
 window.PROTOTYPES = [
   {
+    slug: "animation-checklist",
+    title: "Animation Checklist",
+    description: "Describe what this does in one line.",
+    tags: ["CSS"],
+    date: "Nov 2026"
+  },
+  {
     slug: "easing-curve",
     title: "Easing curve editor",
     description: "Describe what this does in one line.",
