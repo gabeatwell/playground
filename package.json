@@ -1,12 +1,14 @@
 {
-  "name": "playground",
-  "version": "0.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "live-server --port=5200"
-  },
-  "devDependencies": {
-    "codemirror": "5",
-    "live-server": "^1.2.2"
-  }
+    "name": "playground",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "live-server --port=5200",
+        "manifest": "node scripts/build-manifest.mjs",
+        "watch": "node scripts/build-manifest.mjs --watch"
+    },
+    "devDependencies": {
+        "codemirror": "5",
+        "live-server": "^1.2.2"
+    }
 }
