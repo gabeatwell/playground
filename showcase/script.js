@@ -512,6 +512,18 @@
         }
     }
 
+    // map an offset inside the inserted text back to a {line, ch} in the doc
+    function offsetToPos(startLine, startCh, text, offset) {
+        const upto = text.slice(0, offset);
+        const parts = upto.split("\n");
+        return parts.length === 1
+            ? { line: startLine, ch: startCh + parts[0].length }
+            : {
+                  line: startLine + parts.length - 1,
+                  ch: parts[parts.length - 1].length,
+              };
+    }
+
     function tryExpandEmmet(editor) {
         const { line, ch } = editor.getCursor();
         const before = editor.getLine(line).slice(0, ch);
@@ -524,7 +536,16 @@
             return false;
         }
         if (!out) return false;
-        editor.replaceRange(out, { line, ch: ch - m[1].length }, { line, ch });
+
+        const startCh = ch - m[1].length;
+        editor.replaceRange(out, { line, ch: startCh }, { line, ch });
+
+        // caret inside the first empty tag pair, e.g. <div>|</div>
+        const idx = out.indexOf("></");
+        if (idx !== -1) {
+            editor.setCursor(offsetToPos(line, startCh, out, idx + 1));
+        }
+
         return true;
     }
 
@@ -679,13 +700,13 @@
         const m = before.match(/([a-zA-Z0-9%#.!:_-]+)$/);
         if (!m) return false;
         const tok = m[1];
-        if (!/^[a-zA-Z]/.test(tok)) return false; // must start with a letter
+        if (!/^[a-zA-Z]/.test(tok)) return false;
         const core = tok.replace(/!$/, "");
         const isAbbr =
             core.includes(":") ||
             /^[a-zA-Z]+\d/.test(core) ||
             CSS_SHORT[core.toLowerCase()];
-        if (!isAbbr) return false; // don't expand already-complete CSS
+        if (!isAbbr) return false;
         let out;
         try {
             out = expandEmmetCss(tok);
@@ -693,7 +714,14 @@
             return false;
         }
         if (!out) return false;
-        editor.replaceRange(out, { line, ch: ch - tok.length }, { line, ch });
+
+        const startCh = ch - tok.length;
+        editor.replaceRange(out, { line, ch: startCh }, { line, ch });
+
+        // place cursor just before the trailing ";"
+        const semicolon = out.lastIndexOf(";");
+        editor.setCursor({ line, ch: startCh + semicolon });
+
         return true;
     }
 
