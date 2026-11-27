@@ -455,6 +455,8 @@
             node.parent ? node.parent.children : root.children;
         const root = { children: [], parent: null };
 
+        console.log("script.js build v10");
+
         function deepClone(n, parent, rep, total) {
             const c = {
                 tag: n.tag,
@@ -730,39 +732,34 @@
     const vdividers = [...document.querySelectorAll(".v-divider")];
     const EH_KEY = "showcase-editor-h";
     const MIN_E = 44;
+
     let g;
     try {
-        g = JSON.parse(localStorage.getItem(EH_KEY));
-    } catch {
-        g = null;
-    }
+        const savedH = JSON.parse(localStorage.getItem(EH_KEY));
+        if (Array.isArray(savedH) && savedH.length === editors.length)
+            g = savedH;
+    } catch {}
+    if (!g) g = editors.map(() => 1);
 
     const applyGrow = () => {
-        editors.forEach((el, idx) => {
+        editors.forEach((el, i) => {
             el.style.flex = "1 1 0";
-            el.style.flexGrow = g[idx];
+            el.style.flexGrow = String(g[i]);
         });
         if (window.CodeMirror) Object.values(cm).forEach((ed) => ed.refresh());
     };
+    applyGrow();
+    requestAnimationFrame(applyGrow);
 
-    // always re-measure to keep the flex-grow scale consistent with current pixels
-    const measure = () => editors.map((el) => el.clientHeight || 1);
-    requestAnimationFrame(() => {
-        if (!Array.isArray(g) || g.length !== editors.length) g = measure();
-        applyGrow();
-    });
-
-    vdividers.forEach((dv) => {
+    vdividers.forEach((dv, i) => {
         dv.addEventListener("pointerdown", (e) => {
             e.preventDefault();
-            g = measure(); // sync scale before dragging
-            const k = Number(dv.dataset.before);
+            g = editors.map((el) => el.clientHeight || 1); // sync to current pixels
+            const k = i;
             const startY = e.clientY;
             const A0 = g[k];
             const B0 = g[k + 1];
             const pair = A0 + B0;
-            dv.setPointerCapture(e.pointerId);
-            document.body.classList.add("resizing-v");
 
             const move = (ev) => {
                 const A = Math.min(
@@ -770,19 +767,22 @@
                     pair - MIN_E,
                 );
                 g[k] = A;
-                g[k + 1] = pair - A; // pair total stays constant
+                g[k + 1] = pair - A;
                 applyGrow();
             };
-            const up = () => {
-                dv.removeEventListener("pointermove", move);
-                dv.removeEventListener("pointerup", up);
-                dv.removeEventListener("pointercancel", up);
-                document.body.classList.remove("resizing-v");
+            const stop = () => {
+                window.removeEventListener("pointermove", move);
+                window.removeEventListener("pointerup", stop);
                 localStorage.setItem(EH_KEY, JSON.stringify(g));
             };
-            dv.addEventListener("pointermove", move);
-            dv.addEventListener("pointerup", up);
-            dv.addEventListener("pointercancel", up);
+            window.addEventListener("pointermove", move); // ← not on dv, no capture
+            window.addEventListener("pointerup", stop);
+        });
+
+        dv.addEventListener("dblclick", () => {
+            g = editors.map(() => 1); // equal thirds
+            applyGrow();
+            localStorage.setItem(EH_KEY, JSON.stringify(g));
         });
     });
 
