@@ -3,13 +3,6 @@
 // <meta name="description|tags|date">, then run:  node scripts/build-manifest.mjs
 window.PROTOTYPES = [
   {
-    slug: "testing",
-    title: "Testing",
-    description: "No description yet.",
-    tags: ["CSS"],
-    date: "Nov 2026"
-  },
-  {
     slug: "easing-curve",
     title: "Easing curve editor",
     description: "Describe what this does in one line.",
