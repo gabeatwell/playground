@@ -580,6 +580,7 @@
         ls: "letter-spacing",
         fx: "flex",
         fd: "flex-direction",
+        fdc: "flex-direction: column;",
         fw2: "flex-wrap",
         fg: "flex-grow",
         fs2: "flex-shrink",
@@ -604,6 +605,8 @@
         b: "bottom",
         l: "left",
         ins: "inset",
+        df: "display: flex;",
+        dg: "display: grid;",
     };
     const CSS_KEYWORDS = {
         rel: "relative",
