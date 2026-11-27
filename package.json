@@ -5,7 +5,8 @@
     "scripts": {
         "dev": "live-server --port=5200",
         "manifest": "node scripts/build-manifest.mjs",
-        "watch": "node scripts/build-manifest.mjs --watch"
+        "watch": "node scripts/build-manifest.mjs --watch",
+        "deploy": "node scripts/deploy.mjs"
     },
     "devDependencies": {
         "codemirror": "5",
