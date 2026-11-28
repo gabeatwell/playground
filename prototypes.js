@@ -17,6 +17,13 @@ window.PROTOTYPES = [
     date: "Nov 2026"
   },
   {
+    slug: "skeleton-morph",
+    title: "Skeleton → Content Morph",
+    description: "Skeleton loading state that smoothly morphs into real content.",
+    tags: ["CSS", "loading", "micro-interaction"],
+    date: "Nov 2026"
+  },
+  {
     slug: "spring-toggle",
     title: "Spring toggle",
     description: "Edit spring animation. copy the css (if browser supports it).",
