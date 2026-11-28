@@ -1,5 +1,35 @@
 const card = document.getElementById("card");
 const content = document.querySelector(".content");
+const bodyEl = document.getElementById("body-content");
+const nameEl = document.getElementById("name");
+const avatarEl = document.getElementById("avatar");
+const titleInput = document.getElementById("title");
+const bodyInput = document.getElementById("body");
+
+// render content from inputs
+function renderContent() {
+    const title = titleInput.value.trim() || "Untitled";
+    const raw = bodyInput.value.trim();
+
+    nameEl.textContent = title;
+    avatarEl.textContent =
+        title
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0])
+            .join("")
+            .toUpperCase() || "?";
+
+    // lank lines start a new paragraph - single newline stays one block
+    const paragraphs = raw ? raw.split(/\n{2,}/) : [];
+    bodyEl.replaceChildren(
+        ...paragraphs.map((p) => {
+            const el = document.createElement("p");
+            el.textContent = p.trim();
+            return el;
+        }),
+    );
+}
 
 // skeleton mirrors layout of content
 function buildSkeleton() {
@@ -47,8 +77,12 @@ function buildSkeleton() {
 
 function load() {
     card.classList.remove("loaded");
-    buildSkeleton();
-    setTimeout(() => card.classList.add("loaded"), 1600);
+    renderContent();
+
+    requestAnimationFrame(() => {
+        buildSkeleton();
+        setTimeout(() => card.classList.add("loaded"), 1600);
+    });
 }
 
 // re-measure when box changes
@@ -59,6 +93,5 @@ document.getElementById("toggle").addEventListener("click", () => {
     card.classList.toggle("loaded");
 });
 
-// measure so line breaks are accurate
-document.fonts?.ready.then(buildSkeleton) ?? buildSkeleton();
+renderContent();
 load();

@@ -69,6 +69,11 @@ body {
         }
     }
 
+    .body {
+        display: grid;
+        gap: 0.5rem;
+    }
+
     .content {
         opacity: 0;
         transform: translateY(6px);
@@ -142,5 +147,49 @@ body {
             background: #e2e5f0;
             color: var(--ink);
         }
+    }
+}
+
+.flex-parent {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+
+    @media (width <= 990px) {
+        flex-direction: column;
+    }
+}
+
+.editor {
+    width: min(380px, 100%);
+    margin: 0 auto 1.5rem;
+    display: grid;
+    gap: 0.75rem;
+
+    label {
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+
+        span {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+    }
+
+    input,
+    textarea {
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid var(--skeleton);
+        border-radius: var(--radius);
+        padding: 0.6rem 0.75rem;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 5rem;
     }
 }

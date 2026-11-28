@@ -14,30 +14,33 @@
         <script src="./script.js" defer></script>
     </head>
     <body>
-        <div>
+        <div class="flex-parent">
+            <!-- inputs -->
+            <div class="editor">
+                <label>
+                    Title
+
+                    <input id="title" value="Gabriel Atwell" />
+                </label>
+
+                <label>
+                    Body <span>(blank line = new paragraph)</span>
+
+                    <textarea rows="5" id="body">
+Skeleton states that morph into real content feel faster and more polished than a hard cut. Matching the final layout is the secret. Type a few different-length paragraphs here and hit Replay to watch the skeleton adapt.</textarea>
+                </label>
+            </div>
+
             <div class="card" id="card">
-                <!-- real content -->
-                <div class="content">
+                <div class="content" id="content">
                     <div class="meta">
-                        <div class="avatar">GA</div>
+                        <div class="avatar" id="avatar">GA</div>
                         <div>
-                            <h2>Gabriel Atwell</h2>
-                            <p
-                                style="
-                                    margin: 0;
-                                    color: var(--muted);
-                                    font-size: 0.9rem;
-                                "
-                            >
-                                Frontend experiments
-                            </p>
+                            <h2 id="name">Gabriel Atwell</h2>
+                            <p class="subtitle">Frontend experiments</p>
                         </div>
                     </div>
-                    <p>
-                        Skeleton states that morph into real content feel faster
-                        and more polished than a hard cut. Matching the final
-                        layout is the secret.
-                    </p>
+                    <div class="body" id="body-content"></div>
                 </div>
             </div>
 
