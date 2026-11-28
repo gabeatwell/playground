@@ -3,7 +3,7 @@
     "version": "0.0.0",
     "private": true,
     "scripts": {
-        "dev": "live-server --port=5200",
+        "dev": "live-server --port=5173 --host=0.0.0.0",
         "manifest": "node scripts/build-manifest.mjs",
         "watch": "node scripts/build-manifest.mjs --watch",
         "deploy": "node scripts/deploy.mjs"
