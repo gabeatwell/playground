@@ -5,28 +5,28 @@ window.PROTOTYPES = [
   {
     slug: "animation-checklist",
     title: "Animation Checklist",
-    description: "Describe what this does in one line.",
+    description: "A checklist for making animation products.",
     tags: ["CSS"],
     date: "Nov 2026"
   },
   {
     slug: "easing-curve",
     title: "Easing curve editor",
-    description: "Describe what this does in one line.",
+    description: "Edit easing curves and copy the css.",
     tags: ["CSS"],
     date: "Nov 2026"
   },
   {
     slug: "spring-toggle",
     title: "Spring toggle",
-    description: "Describe what this does in one line.",
+    description: "Edit spring animation. copy the css (if browser supports it).",
     tags: ["CSS"],
     date: "Nov 2026"
   },
   {
     slug: "streaming-chat",
     title: "Streaming chat",
-    description: "Describe what this does in one line.",
+    description: "A simple chat generation.",
     tags: ["CSS"],
     date: "Nov 2026"
   }
