@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="description" content="An expanding navigation." />
+        <meta name="tags" content="CSS" />
+        <meta name="date" content="2026-11-30" />
+        <link rel="stylesheet" href="./style.css" />
+        <title>Expanding Navigation</title>
+    </head>
+    <body>
+        <nav class="top-nav" aria-label="Main navigation">
+            <div class="nav-shell" id="nav-shell">
+                <button
+                    class="nav-toggle"
+                    type="button"
+                    id="nav-toggle"
+                    aria-expanded="false"
+                    aria-controls="expanding-nav-panel"
+                    aria-label="Open menu"
+                >
+                    <span class="nav-burger" aria-hidden="true">
+                        <span class="nav-line nav-line-1"></span>
+                        <span class="nav-line nav-line-2"></span>
+                        <span class="nav-line nav-line-3"></span>
+                    </span>
+                </button>
+
+                <div id="expanding-nav-panel" class="nav-panel" inert>
+                    <p class="nav-eyebrow">Navigate</p>
+                    <ul class="nav-list" id="nav-list">
+                        <!--<li><a href="#">Home</a></li>
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Contact</a></li>-->
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+        <script type="module" src="./script.js"></script>
+    </body>
+</html>

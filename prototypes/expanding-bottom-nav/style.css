@@ -1,0 +1,200 @@
+.top-nav {
+    position: fixed;
+    inset-block-start: 10em;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    z-index: 120;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+
+    @media (width <= 767px) {
+        inset-block-start: 5em;
+    }
+}
+
+.nav-shell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    inline-size: 60px;
+    block-size: 60px;
+    overflow: hidden;
+    pointer-events: auto;
+    border: 1px solid color-mix(in oklch, white 14%, transparent);
+    border-radius: 999px;
+    background:
+        radial-gradient(
+            120% 90% at 50% 100%,
+            color-mix(in oklch, black 14%, transparent),
+            transparent 72%
+        ),
+        black;
+    box-shadow:
+        0 18px 44px rgb(0 0 0 / 0.35),
+        inset 0 0 0 1px rgb(255 255 255 / 0.04);
+    will-change: width, height;
+}
+
+.nav-toggle {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 0 0 60px;
+    place-items: center;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: black;
+    color: lightgray;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible,
+    &:focus {
+        outline: 1px solid white;
+        outline-offset: -10px;
+        border-radius: 999px;
+        box-shadow: none;
+    }
+
+    .nav-burger {
+        position: relative;
+        display: block;
+        inline-size: 22px;
+        block-size: 16px;
+
+        .nav-line {
+            position: absolute;
+            inset-inline: 0;
+            block-size: 2px;
+            border-radius: 2px;
+            background: currentColor;
+            transform-origin: center;
+        }
+
+        .nav-line-1 {
+            inset-block-start: 0;
+        }
+
+        .nav-line-2 {
+            inset-block-start: 7px;
+        }
+
+        .nav-line-3 {
+            inset-block-start: 14px;
+        }
+    }
+}
+
+.nav-panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: 0;
+    gap: clamp(0.5rem, 2vh, 1rem);
+    padding: clamp(0.5rem, 2vh, 1rem) clamp(1.15rem, 5vw, 1.6rem)
+        clamp(1.25rem, 5vh, 2rem);
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #000;
+
+    .nav-shell.is-open & {
+        pointer-events: auto;
+    }
+}
+
+.nav-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    color: lightgrey;
+    font-family: serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    &::after {
+        content: "";
+        flex: 1;
+        block-size: 1px;
+        background: color-mix(in oklch, white 18%, transparent);
+    }
+}
+
+.nav-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-evenly;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 0.7rem;
+    padding-block: clamp(0.35rem, 1.2vh, 0.65rem);
+    color: lightgrey;
+    text-decoration: none;
+    white-space: nowrap;
+    border-block-end: 1px solid color-mix(in oklch, white 12%, transparent);
+
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 4px;
+        border-radius: 6px;
+    }
+}
+
+.nav-list li:last-child .nav-link {
+    border-block-end: 0;
+}
+
+.nav-index {
+    font-family: monospace;
+    font-size: 0.62rem;
+    color: lightgrey;
+}
+
+.nav-label {
+    font-family: san-serif;
+    font-size: clamp(1.55rem, 6.5vw, 2.15rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    transition: transform 0.25s ease;
+}
+
+.nav-arrow {
+    font-size: 0.9rem;
+    color: white;
+    opacity: 0;
+    translate: -4px 4px;
+    transition:
+        opacity 0.2s ease,
+        translate 0.2s ease;
+}
+
+.nav-link:hover .nav-label {
+    transform: translateX(0.2rem);
+}
+
+.nav-link:hover .nav-arrow {
+    opacity: 1;
+    translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-label,
+    .nav-arrow {
+        transition: none;
+    }
+}
