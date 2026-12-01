@@ -1,16 +1,5 @@
 (() => {
-    const root = document.documentElement;
-
-    // ---- theme ----
-    const THEME_KEY = "showcase-theme";
-    const setTheme = (t) => root.setAttribute("data-theme", t);
-    setTheme(localStorage.getItem(THEME_KEY) || "dark");
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-        const next =
-            root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        setTheme(next);
-        localStorage.setItem(THEME_KEY, next);
-    });
+    // const root = document.documentElement;
 
     // ---- editors ----
     const areas = {

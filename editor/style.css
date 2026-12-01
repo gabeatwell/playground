@@ -13,20 +13,20 @@
     --js: #f7df1e;
     --button: #225c45;
     --button-text: #cecece;
+}
 
-    &[data-theme="light"] {
-        color-scheme: light;
-        --bg: #ffffff;
-        --panel: #ffffff;
-        --surface: #f4f4f5;
-        --muted: #666666;
-        --fg: #0a0a0a;
-        --border: #e5e5e5;
-        --accent: #e8590c;
-        --green: #0f766e;
-        --button: #22ae45;
-        --button-text: #242424;
-    }
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --surface: #f4f4f5;
+    --muted: #666666;
+    --fg: #0a0a0a;
+    --border: #e5e5e5;
+    --accent: #e8590c;
+    --green: #0f766e;
+    --button: #22ae45;
+    --button-text: #242424;
 }
 
 * {
