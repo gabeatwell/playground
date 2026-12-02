@@ -3,17 +3,31 @@
 // <meta name="description|tags|date">, then run:  node scripts/build-manifest.mjs
 window.PROTOTYPES = [
   {
+    slug: "image-zoom",
+    title: "Image Zoom",
+    description: "Zooming on images.",
+    tags: ["JS"],
+    date: "Dec 2026"
+  },
+  {
+    slug: "vertical-text",
+    title: "Vertical text animation",
+    description: "Vertical text with gsap.",
+    tags: ["CSS"],
+    date: "Dec 2026"
+  },
+  {
     slug: "expanding-bottom-nav",
     title: "Expanding Navigation",
     description: "An expanding navigation.",
-    tags: ["CSS"],
+    tags: ["JS"],
     date: "Nov 2026"
   },
   {
     slug: "mobile-video",
     title: "Mobile Video",
     description: "Mobile video simulation.",
-    tags: ["CSS"],
+    tags: ["JS/CSS"],
     date: "Nov 2026"
   },
   {
@@ -34,21 +48,21 @@ window.PROTOTYPES = [
     slug: "skeleton-morph",
     title: "Skeleton → Content Morph",
     description: "Skeleton loading state that smoothly morphs into real content.",
-    tags: ["CSS", "loading", "micro-interaction"],
+    tags: ["JS/CSS", "loading", "micro-interaction"],
     date: "Nov 2026"
   },
   {
     slug: "spring-toggle",
     title: "Spring toggle",
     description: "Edit spring animation. copy the css (if browser supports it).",
-    tags: ["CSS"],
+    tags: ["JS/CSS"],
     date: "Nov 2026"
   },
   {
     slug: "streaming-chat",
     title: "Streaming chat",
     description: "A simple chat generation.",
-    tags: ["CSS"],
+    tags: ["JS"],
     date: "Nov 2026"
   }
 ];

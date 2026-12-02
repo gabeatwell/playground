@@ -1,0 +1,132 @@
+body {
+    background-color: #242424;
+}
+
+.wrapper,
+.content {
+    position: relative;
+    inline-size: 100%;
+    z-index: 1;
+}
+
+.wrapper {
+    block-size: 100vh;
+    overflow: hidden;
+}
+
+.content {
+    inline-size: 100%;
+    block-size: 100vh;
+    overflow-x: hidden;
+    z-index: 1;
+
+    & .section {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    & .section.hero {
+        background-image: url("https://cdn.jsdelivr.net/gh/gabeatwell/portfolio-assets@assets-1/images/random-stock.webp");
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+}
+
+.content,
+.image-container {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+}
+
+.image-container {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+
+    & .image-frame {
+        position: absolute;
+        inset: 0;
+        perspective: 500px;
+        perspective-origin: 50% 50%;
+
+        & img {
+            inline-size: 100%;
+            block-size: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
+.overlay-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    text-align: center;
+    color: #e2e2e2;
+
+    & .heading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 5em;
+
+        & .title-start,
+        & .title-end {
+            color: darkgoldenrod;
+            font-family: "Courier New", Courier, monospace;
+            font-size: clamp(1.9rem, 7vw, 3.1rem);
+            font-weight: 700;
+            line-height: 1.1;
+            text-shadow:
+                0 0 10px #010101,
+                0 0 20px #010101,
+                0 0 30px #010101,
+                0 0 40px #010101;
+        }
+    }
+
+    & .desc {
+        font-size: clamp(1.1rem, 1.4vw, 2.4rem);
+        padding-inline: 2em;
+    }
+}
+
+@media (width <= 767px) {
+    .overlay-text {
+        inline-size: min(92vw, 30rem);
+        padding-inline: 0.25em;
+
+        & .heading {
+            flex-direction: column;
+            gap: 0.25em;
+
+            & .title-start,
+            & .title-end {
+                font-size: clamp(1.75rem, 11vw, 5.5rem);
+            }
+        }
+
+        & .desc {
+            font-size: 1.2rem;
+        }
+    }
+}
+
+@media (width >= 768px) and (width <= 1023px) {
+    .overlay-text {
+        inline-size: min(90vw, 40rem);
+
+        & .heading {
+            gap: clamp(1.5em, 4vw, 3em);
+        }
+    }
+}

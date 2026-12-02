@@ -1,0 +1,64 @@
+:root {
+    --clr-light-500: #f4f4f4;
+    --h4: 1.2rem;
+    --xxxl: 12rem;
+}
+
+body {
+    background: #111;
+    color: var(--clr-light-500);
+    margin: 0;
+}
+
+vertical-text {
+    display: block;
+}
+
+.vertical-text-wrapper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.vertical-text-wrapper .ghost-layer,
+.vertical-text-wrapper .live-layer {
+    position: absolute;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    user-select: none;
+}
+
+.vertical-text-wrapper .live-layer {
+    z-index: 2;
+}
+
+.vertical-text-wrapper .ghost-layer {
+    z-index: 1;
+    pointer-events: none;
+}
+
+.vertical-text-wrapper .live-on-top {
+    z-index: 2;
+}
+
+.vertical-text-wrapper .segment {
+    display: inline-block;
+    white-space: pre;
+}
+
+@media (width <= 767px) {
+    .vertical-text-wrapper {
+        min-height: 100svh;
+        padding-inline: 0.5rem;
+    }
+
+    .vertical-text-wrapper .ghost-layer,
+    .vertical-text-wrapper .live-layer {
+        max-inline-size: 100%;
+    }
+}
