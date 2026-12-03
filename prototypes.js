@@ -3,6 +3,13 @@
 // <meta name="description|tags|date">, then run:  node scripts/build-manifest.mjs
 window.PROTOTYPES = [
   {
+    slug: "image-transitions",
+    title: "Image Transitions",
+    description: "You can expand, delete, and restore images!",
+    tags: ["CSS/JS"],
+    date: "Dec 2026"
+  },
+  {
     slug: "image-zoom",
     title: "Image Zoom",
     description: "Zooming on images.",
