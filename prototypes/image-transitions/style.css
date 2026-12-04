@@ -24,6 +24,10 @@ body {
         padding-inline: 1em;
         gap: 0.75rem;
     }
+
+    @media (width <= 380px) {
+        grid-template-columns: 1fr;
+    }
 }
 
 .card {
@@ -41,21 +45,6 @@ body {
         inline-size: 100%;
         block-size: auto;
         background: #dedede;
-        border-radius: 0.3rem;
-        cursor: pointer;
-    }
-
-    & button.close {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        z-index: 3;
-        inline-size: 1.5rem;
-        block-size: 1.5rem;
-        border: none;
-        background: rgba(255, 255, 255, 0.9)
-            url("https://assets.codepen.io/889665/zoom-out.svg") center /
-            0.75rem no-repeat;
         border-radius: 0.3rem;
         cursor: pointer;
     }
@@ -88,16 +77,31 @@ dialog {
     padding: 0;
     background: none;
     margin: auto;
-    inline-size: 100%;
-    max-inline-size: min(30rem, (100% - 1rem));
-    max-block-size: calc(100svh - 1rem);
+    inline-size: fit-content;
+    max-inline-size: min(92vw, 60rem);
+    max-block-size: 92svh;
+    overflow: visible;
+    margin: auto;
+    display: grid;
+    place-items: center;
 
     &::backdrop {
         background: rgb(255 255 255 / 0.5);
     }
 
+    & .card {
+        margin: auto;
+    }
+
     & .card img {
         border-radius: var(--radius);
+        inline-size: auto;
+        block-size: auto;
+        max-inline-size: 92vw;
+        max-block-size: 85svh;
+        object-fit: contain;
+        border-radius: 0.3rem;
+        margin: auto;
     }
 
     & .card .close {

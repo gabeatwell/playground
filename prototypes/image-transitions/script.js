@@ -61,10 +61,6 @@ const openCard = (card) => {
     const clone = card.cloneNode(true);
     const cloneImg = clone.querySelector("img");
     const closeBtn = document.createElement("button");
-    closeBtn.className = "close";
-    closeBtn.setAttribute("aria-label", "Close");
-    closeBtn.addEventListener("click", closeCard);
-    clone.append(closeBtn);
 
     transition(() => {
         card.setAttribute("aria-expanded", "true");
@@ -142,7 +138,7 @@ cardsEl.addEventListener("click", (e) => {
         updateToolbar();
         return;
     }
-    if (t.closest(".select")) return; // clicking the checkbox area shouldn't expand
+    if (t.closest(".select")) return;
     if (t.tagName === "IMG") openCard(t.closest(".card"));
 });
 
@@ -153,6 +149,12 @@ if (dialog) {
     dialog.addEventListener("cancel", (e) => {
         e.preventDefault();
         closeCard();
+    });
+
+    dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) {
+            closeCard();
+        }
     });
 }
 
