@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Spring toggle</title>
+        <title>Spring easing</title>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
@@ -22,8 +22,8 @@
         <main class="wrap">
             <h1>Spring toggle</h1>
             <p class="lead">
-                Same switch, two motions. Flip both, then tune the spring and
-                flip them again.
+                Same switch, two motions. Flip both, tune the spring, then flip
+                them again.
             </p>
 
             <div class="compare">
@@ -53,6 +53,33 @@
                 </div>
             </div>
 
+            <section class="stage-card" aria-labelledby="stage-title">
+                <div class="stage-head">
+                    <h2 id="stage-title">Spring in action</h2>
+                    <button id="play" class="play" type="button">
+                        <span aria-hidden="true">▶</span> Play
+                    </button>
+                </div>
+                <div class="rail" id="rail" aria-hidden="true">
+                    <span class="marker" id="marker"></span>
+                    <span class="ball" id="ball"></span>
+                </div>
+                <dl class="stats">
+                    <div>
+                        <dt>Duration</dt>
+                        <dd id="statDur">—</dd>
+                    </div>
+                    <div>
+                        <dt>Overshoot</dt>
+                        <dd id="statOver">—</dd>
+                    </div>
+                    <div>
+                        <dt>Regime</dt>
+                        <dd id="statRegime">—</dd>
+                    </div>
+                </dl>
+            </section>
+
             <div class="controls">
                 <div class="control">
                     <label for="stiffness">Stiffness</label>
@@ -80,6 +107,21 @@
                 </div>
             </div>
 
+            <div class="presets" role="group" aria-label="Presets">
+                <button class="preset" type="button" data-k="420" data-c="24">
+                    Snappy
+                </button>
+                <button class="preset" type="button" data-k="300" data-c="10">
+                    Bouncy
+                </button>
+                <button class="preset" type="button" data-k="150" data-c="5">
+                    Wobbly
+                </button>
+                <button class="preset" type="button" data-k="220" data-c="30">
+                    Critical
+                </button>
+            </div>
+
             <svg
                 class="graph"
                 viewBox="0 0 300 120"
@@ -88,7 +130,17 @@
             >
                 <line class="base" x1="0" y1="100" x2="300" y2="100" />
                 <line class="base" x1="0" y1="30" x2="300" y2="30" />
+                <polyline id="respEase" class="resp ease-line" points="" />
                 <polyline id="resp" class="resp" points="" />
+                <line
+                    id="playhead"
+                    class="playhead"
+                    x1="2"
+                    y1="10"
+                    x2="2"
+                    y2="112"
+                />
+                <circle id="dot" class="dot" r="4.5" cx="2" cy="100" />
             </svg>
 
             <div class="code">
