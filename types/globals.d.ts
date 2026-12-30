@@ -17,11 +17,6 @@ declare global {
         ) => Promise<FileSystemFileHandle>;
     }
 
-    // Loaded from jsDelivr by a few prototype pages.
-    const gsap: any;
-    const ScrollTrigger: any;
-    const SplitText: any;
-
     interface CmPos {
         line: number;
         ch: number;

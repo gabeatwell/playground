@@ -4,13 +4,24 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const run = (cmd: string, args: string[], shell = false): void => {
-    execFileSync(cmd, args, {
-        cwd: root,
-        stdio: "inherit",
-        shell: shell && process.platform === "win32",
-    });
+const run = (cmd: string, args: string[]): void => {
+    execFileSync(cmd, args, { cwd: root, stdio: "inherit" });
 };
+
+// Windows can only launch pnpm through cmd.exe (it's a .cmd shim). Passing args
+// together with shell:true triggers DEP0190, so hand cmd.exe one command string.
+const runPnpm = (args: string[]): void => {
+    if (process.platform === "win32") {
+        execFileSync(
+            process.env.ComSpec ?? "cmd.exe",
+            ["/d", "/s", "/c", ["pnpm", ...args].join(" ")],
+            { cwd: root, stdio: "inherit" },
+        );
+    } else {
+        run("pnpm", args);
+    }
+};
+
 const capture = (cmd: string, args: string[]): string =>
     execFileSync(cmd, args, { cwd: root, encoding: "utf8" });
 
@@ -19,8 +30,8 @@ const msg =
     "prototypes: update " +
         new Date().toISOString().slice(0, 16).replace("T", " ");
 
-// 1. regenerate the manifest and compile the TypeScript
-run("pnpm", ["run", "manifest"], true);
+// 1. regenerate the manifest, typecheck, compile and bundle
+runPnpm(["run", "manifest"]);
 
 // 2. stage everything (adds AND deletions; node_modules is gitignored so it's skipped)
 run("git", ["add", "-A"]);

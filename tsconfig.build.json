@@ -13,5 +13,14 @@
         "prototypes.ts",
         "types/**/*.d.ts",
     ],
-    "exclude": ["node_modules", "**/*.js", "scripts", "prototypes/clay-motion"],
+    "exclude": [
+        "node_modules",
+        "**/*.js",
+        "scripts",
+        "prototypes/clay-motion",
+        "prototypes/expanding-bottom-nav",
+        "prototypes/image-zoom",
+        "prototypes/mobile-video",
+        "prototypes/vertical-text",
+    ],
 }
