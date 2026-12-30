@@ -5,22 +5,22 @@
 }
 
 :root {
-    --bg: #111017;
-    --panel: #1a1722;
-    --panel-2: #242030;
-    --text: #f1ecf8;
-    --muted: #9c94ae;
-    --line: rgba(241, 236, 248, 0.14);
-    --line-soft: rgba(241, 236, 248, 0.08);
-    --accent: #a78bfa;
-    --accent-ink: #151120;
+    --bg: #101011;
+    --panel: #19191b;
+    --panel-2: #242427;
+    --text: #f2f2f2;
+    --muted: #9d9da1;
+    --line: rgba(255, 255, 255, 0.14);
+    --line-soft: rgba(255, 255, 255, 0.08);
+    --accent: #e07a4a;
+    --accent-ink: #161616;
     --rose: #e58fa2;
     --amber: #e9b46e;
     --teal: #6fc4b8;
     --sky: #9fc4e8;
-    --frost: rgba(26, 23, 34, 0.82);
+    --frost: rgba(25, 25, 27, 0.82);
     --shadow: 0 28px 70px -40px rgba(0, 0, 0, 0.85);
-    --font: "Bricolage Grotesque", system-ui, sans-serif;
+    --font: var(--font-sans);
     --mono:
         ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
 }
@@ -105,7 +105,7 @@ button {
     color: var(--accent-ink);
 
     &:hover {
-        background: #b9a3ff;
+        background: color-mix(in srgb, var(--accent) 78%, #ffffff);
     }
 }
 
@@ -231,10 +231,10 @@ button {
     background:
         radial-gradient(
             110% 80% at 50% 8%,
-            #332b4a 0%,
-            rgba(51, 43, 74, 0) 58%
+            #2a2a2a 0%,
+            rgba(42, 42, 46, 0) 58%
         ),
-        linear-gradient(180deg, #1b1726 0%, #0e0c14 100%);
+        linear-gradient(180deg, #1a1a1d 0%, #0c0c0e 100%);
     box-shadow: var(--shadow);
 
     @media (max-width: 920px) {
@@ -620,7 +620,7 @@ button {
                     var(--line-soft) calc(12.5% - 1px),
                     var(--line-soft) 12.5%
                 ),
-                #14111b;
+                #141416;
             cursor: ew-resize;
             outline-offset: 3px;
 
@@ -711,7 +711,7 @@ button {
     box-shadow: var(--shadow);
 
     &::backdrop {
-        background: rgba(5, 4, 9, 0.62);
+        background: rgba(0, 0, 0, 0.62);
         backdrop-filter: blur(3px);
     }
 

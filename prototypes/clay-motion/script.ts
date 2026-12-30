@@ -1241,9 +1241,9 @@ import { gsap } from "gsap";
         const sphereGeo = new THREE.SphereGeometry(12, 32, 24);
         const pos = sphereGeo.getAttribute("position") as THREE.BufferAttribute;
         const colors = new Float32Array(pos.count * 3);
-        const top = new THREE.Color("#8a7fb5");
-        const horizon = new THREE.Color("#4b4263");
-        const bottom = new THREE.Color("#1d1927");
+        const top = new THREE.Color("#8a8a8f");
+        const horizon = new THREE.Color("#4b4b50");
+        const bottom = new THREE.Color("#1d1d1f");
         const c = new THREE.Color();
         for (let i = 0; i < pos.count; i++) {
             const y = pos.getY(i) / 12;
@@ -1302,7 +1302,7 @@ import { gsap } from "gsap";
 
         const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
-        scene.add(new THREE.HemisphereLight(0x9aa3e0, 0x2a2233, 0.7));
+        scene.add(new THREE.HemisphereLight(0xa8a8b0, 0x2a2a2e, 0.7));
 
         const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.4);
         keyLight.position.set(4.2, 6.8, 5.4);
@@ -1317,11 +1317,11 @@ import { gsap } from "gsap";
         keyLight.shadow.bias = -0.0004;
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xb59bf5, 1.3);
+        const rimLight = new THREE.DirectionalLight(0xffe8d8, 1.3);
         rimLight.position.set(-5, 3.5, -4.5);
         scene.add(rimLight);
 
-        const fillLight = new THREE.DirectionalLight(0x7f9be0, 0.4);
+        const fillLight = new THREE.DirectionalLight(0x9aa0b0, 0.4);
         fillLight.position.set(-3, 2.5, 5);
         scene.add(fillLight);
 
