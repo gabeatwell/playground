@@ -4,19 +4,23 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "tsx scripts/build-manifest.ts && tsc -p tsconfig.build.json",
         "typecheck": "tsc -p tsconfig.json",
         "dev": "pnpm run build && live-server --port=5173 --host=0.0.0.0",
-        "build:watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+        "build": "tsx scripts/build-manifest.ts && pnpm run typecheck && tsc -p tsconfig.build.json && pnpm run minify && pnpm run bundle:clay && pnpm run bundle:gsap",
+        "bundle:clay": "esbuild prototypes/clay-motion/script.ts --bundle --format=esm --minify --target=es2022 --outfile=prototypes/clay-motion/script.js",
+        "bundle:clay:watch": "esbuild prototypes/clay-motion/script.ts --bundle --format=esm --minify --target=es2022 --outfile=prototypes/clay-motion/script.js --watch",
+        "bundle:gsap": "esbuild prototypes/expanding-bottom-nav/script.ts prototypes/image-zoom/script.ts prototypes/mobile-video/script.ts prototypes/vertical-text/script.ts --bundle --format=iife --minify --target=es2022 --outdir=prototypes",
         "manifest": "pnpm run build",
         "watch": "tsx scripts/build-manifest.ts --watch",
         "new": "tsx scripts/new.ts",
+        "minify": "esbuild prototypes/*/script.js js/*.js editor/*.js --minify --target=es2022 --outdir=. --allow-overwrite --log-level=warning",
         "deploy": "tsx scripts/deploy.ts"
     },
     "devDependencies": {
         "@types/node": "^22.10.2",
         "@types/three": "^0.188.0",
         "codemirror": "5",
+        "esbuild": "^0.28.2",
         "live-server": "^1.2.2",
         "tsx": "^4.19.2",
         "typescript": "^5.7.2"

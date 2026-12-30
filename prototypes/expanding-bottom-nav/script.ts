@@ -1,3 +1,5 @@
+import { gsap } from "gsap";
+
 (() => {
     const items = [
         { label: "Home", href: "/" },

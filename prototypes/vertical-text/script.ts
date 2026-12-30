@@ -1,3 +1,5 @@
+import { gsap } from "gsap";
+
 (() => {
     interface Props {
         text: string;

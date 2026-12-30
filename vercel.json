@@ -1,5 +1,16 @@
 {
     "buildCommand": "pnpm build",
     "outputDirectory": ".",
-    "trailingSlash": true
+    "trailingSlash": true,
+    "headers": [
+        {
+            "source": "/prototypes/clay-motion/chunks/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        }
+    ]
 }

@@ -1,3 +1,6 @@
+import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+
 (() => {
     const config = {
         firstTitle: "Showcase your",

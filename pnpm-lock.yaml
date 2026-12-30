@@ -24,6 +24,9 @@ importers:
       codemirror:
         specifier: '5'
         version: 5.65.21
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       live-server:
         specifier: ^1.2.2
         version: 1.2.2

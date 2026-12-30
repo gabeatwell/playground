@@ -1,5 +1,37 @@
-import * as THREE from "three";
-import { gsap } from "gsap";
+import {
+    ACESFilmicToneMapping,
+    BackSide,
+    BufferAttribute,
+    BufferGeometry,
+    CanvasTexture,
+    Clock,
+    Color,
+    CylinderGeometry,
+    DirectionalLight,
+    Group,
+    HemisphereLight,
+    MathUtils,
+    Mesh,
+    MeshBasicMaterial,
+    MeshStandardMaterial,
+    PCFSoftShadowMap,
+    PerspectiveCamera,
+    Plane,
+    PlaneGeometry,
+    PMREMGenerator,
+    Raycaster,
+    RepeatWrapping,
+    Scene,
+    ShadowMaterial,
+    SphereGeometry,
+    TorusGeometry,
+    Vector2,
+    Vector3,
+    WebGLRenderer,
+    type Material,
+    type Texture,
+} from "three";
+import { gsap } from "gsap/gsap-core";
 
 (() => {
     type GsapTimeline = ReturnType<typeof gsap.timeline>;
@@ -36,11 +68,11 @@ import { gsap } from "gsap";
     }
 
     interface Stage {
-        renderer: THREE.WebGLRenderer;
-        scene: THREE.Scene;
-        camera: THREE.PerspectiveCamera;
-        actor: THREE.Group;
-        rig: THREE.Group;
+        renderer: WebGLRenderer;
+        scene: Scene;
+        camera: PerspectiveCamera;
+        actor: Group;
+        rig: Group;
     }
 
     const KEY_SNAP = 0.05;
@@ -268,7 +300,7 @@ import { gsap } from "gsap";
         targetPitch: 0.28,
         targetRadius: 6.2,
     };
-    const camLook = new THREE.Vector3(0, 1.38, 0);
+    const camLook = new Vector3(0, 1.38, 0);
 
     let nextKeyId = 1;
     let tl: GsapTimeline | null = null;
@@ -329,9 +361,9 @@ import { gsap } from "gsap";
         return {
             pos: [target.position.x, target.position.y, target.position.z],
             rot: [
-                THREE.MathUtils.radToDeg(target.rotation.x),
-                THREE.MathUtils.radToDeg(target.rotation.y),
-                THREE.MathUtils.radToDeg(target.rotation.z),
+                MathUtils.radToDeg(target.rotation.x),
+                MathUtils.radToDeg(target.rotation.y),
+                MathUtils.radToDeg(target.rotation.z),
             ],
             scl: [target.scale.x, target.scale.y, target.scale.z],
         };
@@ -341,9 +373,9 @@ import { gsap } from "gsap";
         target.position.x = key.pos[0];
         target.position.y = key.pos[1];
         target.position.z = key.pos[2];
-        target.rotation.x = THREE.MathUtils.degToRad(key.rot[0]);
-        target.rotation.y = THREE.MathUtils.degToRad(key.rot[1]);
-        target.rotation.z = THREE.MathUtils.degToRad(key.rot[2]);
+        target.rotation.x = MathUtils.degToRad(key.rot[0]);
+        target.rotation.y = MathUtils.degToRad(key.rot[1]);
+        target.rotation.z = MathUtils.degToRad(key.rot[2]);
         target.scale.x = key.scl[0];
         target.scale.y = key.scl[1];
         target.scale.z = key.scl[2];
@@ -361,13 +393,13 @@ import { gsap } from "gsap";
                 target.position.z = value;
                 break;
             case "rotX":
-                target.rotation.x = THREE.MathUtils.degToRad(value);
+                target.rotation.x = MathUtils.degToRad(value);
                 break;
             case "rotY":
-                target.rotation.y = THREE.MathUtils.degToRad(value);
+                target.rotation.y = MathUtils.degToRad(value);
                 break;
             case "rotZ":
-                target.rotation.z = THREE.MathUtils.degToRad(value);
+                target.rotation.z = MathUtils.degToRad(value);
                 break;
             case "sclX":
                 target.scale.x = value;
@@ -386,9 +418,9 @@ import { gsap } from "gsap";
             posX: target.position.x,
             posY: target.position.y,
             posZ: target.position.z,
-            rotX: THREE.MathUtils.radToDeg(target.rotation.x),
-            rotY: THREE.MathUtils.radToDeg(target.rotation.y),
-            rotZ: THREE.MathUtils.radToDeg(target.rotation.z),
+            rotX: MathUtils.radToDeg(target.rotation.x),
+            rotY: MathUtils.radToDeg(target.rotation.y),
+            rotZ: MathUtils.radToDeg(target.rotation.z),
             sclX: target.scale.x,
             sclY: target.scale.y,
             sclZ: target.scale.z,
@@ -510,9 +542,9 @@ import { gsap } from "gsap";
             z: first.pos[2],
         });
         timeline.set(target.rotation, {
-            x: THREE.MathUtils.degToRad(first.rot[0]),
-            y: THREE.MathUtils.degToRad(first.rot[1]),
-            z: THREE.MathUtils.degToRad(first.rot[2]),
+            x: MathUtils.degToRad(first.rot[0]),
+            y: MathUtils.degToRad(first.rot[1]),
+            z: MathUtils.degToRad(first.rot[2]),
         });
         timeline.set(target.scale, {
             x: first.scl[0],
@@ -540,9 +572,9 @@ import { gsap } from "gsap";
             timeline.to(
                 target.rotation,
                 {
-                    x: THREE.MathUtils.degToRad(key.rot[0]),
-                    y: THREE.MathUtils.degToRad(key.rot[1]),
-                    z: THREE.MathUtils.degToRad(key.rot[2]),
+                    x: MathUtils.degToRad(key.rot[0]),
+                    y: MathUtils.degToRad(key.rot[1]),
+                    z: MathUtils.degToRad(key.rot[2]),
                     duration: dt,
                     ease,
                 },
@@ -1149,7 +1181,7 @@ import { gsap } from "gsap";
     }
 
     // procedural clay surface: soft grey blobs used as a bump map
-    function makeClayBump(): THREE.CanvasTexture {
+    function makeClayBump(): CanvasTexture {
         const size = 512;
         const cv = document.createElement("canvas");
         cv.width = size;
@@ -1175,25 +1207,25 @@ import { gsap } from "gsap";
             ctx.fill();
         }
 
-        const tex = new THREE.CanvasTexture(cv);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
+        const tex = new CanvasTexture(cv);
+        tex.wrapS = RepeatWrapping;
+        tex.wrapT = RepeatWrapping;
         tex.repeat.set(2.5, 2.5);
         return tex;
     }
 
     // displace vertices along their normals + add a subtle tint per vertex
     function clayify(
-        geo: THREE.BufferGeometry,
+        geo: BufferGeometry,
         amount: number,
         seed: number,
-    ): THREE.BufferGeometry {
+    ): BufferGeometry {
         geo.computeVertexNormals();
-        const pos = geo.getAttribute("position") as THREE.BufferAttribute;
-        const nrm = geo.getAttribute("normal") as THREE.BufferAttribute;
+        const pos = geo.getAttribute("position") as BufferAttribute;
+        const nrm = geo.getAttribute("normal") as BufferAttribute;
         const colors = new Float32Array(pos.count * 3);
-        const v = new THREE.Vector3();
-        const n = new THREE.Vector3();
+        const v = new Vector3();
+        const n = new Vector3();
 
         for (let i = 0; i < pos.count; i++) {
             v.fromBufferAttribute(pos, i);
@@ -1213,17 +1245,17 @@ import { gsap } from "gsap";
         }
 
         pos.needsUpdate = true;
-        geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        geo.setAttribute("color", new BufferAttribute(colors, 3));
         geo.computeVertexNormals();
         return geo;
     }
 
     function clayMaterial(
         color: string,
-        bump: THREE.Texture,
+        bump: Texture,
         roughness = 0.7,
-    ): THREE.MeshStandardMaterial {
-        return new THREE.MeshStandardMaterial({
+    ): MeshStandardMaterial {
+        return new MeshStandardMaterial({
             color,
             roughness,
             metalness: 0,
@@ -1235,16 +1267,16 @@ import { gsap } from "gsap";
     }
 
     // moody studio gradient baked into an environment map
-    function makeEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
-        const envScene = new THREE.Scene();
+    function makeEnvironment(renderer: WebGLRenderer): Texture {
+        const envScene = new Scene();
 
-        const sphereGeo = new THREE.SphereGeometry(12, 32, 24);
-        const pos = sphereGeo.getAttribute("position") as THREE.BufferAttribute;
+        const sphereGeo = new SphereGeometry(12, 32, 24);
+        const pos = sphereGeo.getAttribute("position") as BufferAttribute;
         const colors = new Float32Array(pos.count * 3);
-        const top = new THREE.Color("#8a8a8f");
-        const horizon = new THREE.Color("#4b4b50");
-        const bottom = new THREE.Color("#1d1d1f");
-        const c = new THREE.Color();
+        const top = new Color("#8a8a8f");
+        const horizon = new Color("#4b4b50");
+        const bottom = new Color("#1d1d1f");
+        const c = new Color();
         for (let i = 0; i < pos.count; i++) {
             const y = pos.getY(i) / 12;
             if (y >= 0) c.copy(horizon).lerp(top, Math.pow(y, 0.6));
@@ -1253,21 +1285,21 @@ import { gsap } from "gsap";
             colors[i * 3 + 1] = c.g;
             colors[i * 3 + 2] = c.b;
         }
-        sphereGeo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-        const sphereMat = new THREE.MeshBasicMaterial({
-            side: THREE.BackSide,
+        sphereGeo.setAttribute("color", new BufferAttribute(colors, 3));
+        const sphereMat = new MeshBasicMaterial({
+            side: BackSide,
             vertexColors: true,
         });
-        envScene.add(new THREE.Mesh(sphereGeo, sphereMat));
+        envScene.add(new Mesh(sphereGeo, sphereMat));
 
-        const cardGeo = new THREE.PlaneGeometry(7, 5);
-        const cardMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const card = new THREE.Mesh(cardGeo, cardMat);
+        const cardGeo = new PlaneGeometry(7, 5);
+        const cardMat = new MeshBasicMaterial({ color: 0xffffff });
+        const card = new Mesh(cardGeo, cardMat);
         card.position.set(3, 7, 5);
         card.lookAt(0, 0, 0);
         envScene.add(card);
 
-        const pmrem = new THREE.PMREMGenerator(renderer);
+        const pmrem = new PMREMGenerator(renderer);
         const tex = pmrem.fromScene(envScene, 0.04).texture;
         pmrem.dispose();
         sphereGeo.dispose();
@@ -1278,9 +1310,9 @@ import { gsap } from "gsap";
     }
 
     function setupScene(): Stage | null {
-        let renderer: THREE.WebGLRenderer;
+        let renderer: WebGLRenderer;
         try {
-            renderer = new THREE.WebGLRenderer({
+            renderer = new WebGLRenderer({
                 canvas,
                 antialias: true,
                 alpha: true,
@@ -1292,19 +1324,19 @@ import { gsap } from "gsap";
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.shadowMap.type = PCFSoftShadowMap;
+        renderer.toneMapping = ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
 
-        const scene = new THREE.Scene();
+        const scene = new Scene();
         scene.environment = makeEnvironment(renderer);
         scene.environmentIntensity = 0.5;
 
-        const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+        const camera = new PerspectiveCamera(34, 1, 0.1, 80);
 
-        scene.add(new THREE.HemisphereLight(0xa8a8b0, 0x2a2a2e, 0.7));
+        scene.add(new HemisphereLight(0xa8a8b0, 0x2a2a2e, 0.7));
 
-        const keyLight = new THREE.DirectionalLight(0xfff1e0, 2.4);
+        const keyLight = new DirectionalLight(0xfff1e0, 2.4);
         keyLight.position.set(4.2, 6.8, 5.4);
         keyLight.castShadow = true;
         keyLight.shadow.mapSize.set(2048, 2048);
@@ -1317,28 +1349,28 @@ import { gsap } from "gsap";
         keyLight.shadow.bias = -0.0004;
         scene.add(keyLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffe8d8, 1.3);
+        const rimLight = new DirectionalLight(0xffe8d8, 1.3);
         rimLight.position.set(-5, 3.5, -4.5);
         scene.add(rimLight);
 
-        const fillLight = new THREE.DirectionalLight(0x9aa0b0, 0.4);
+        const fillLight = new DirectionalLight(0x9aa0b0, 0.4);
         fillLight.position.set(-3, 2.5, 5);
         scene.add(fillLight);
 
         const bump = makeClayBump();
 
         // invisible shadow catcher — the character keeps a soft shadow on nothing
-        const shadowPlane = new THREE.Mesh(
-            new THREE.PlaneGeometry(16, 16),
-            new THREE.ShadowMaterial({ opacity: 0.38 }),
+        const shadowPlane = new Mesh(
+            new PlaneGeometry(16, 16),
+            new ShadowMaterial({ opacity: 0.38 }),
         );
         shadowPlane.rotation.x = -Math.PI / 2;
         shadowPlane.receiveShadow = true;
         scene.add(shadowPlane);
 
         // the sad purple oval (origin at its base so squash stays planted)
-        const actor = new THREE.Group();
-        const rig = new THREE.Group();
+        const actor = new Group();
+        const rig = new Group();
         rig.scale.setScalar(1.4);
         actor.add(rig);
 
@@ -1363,13 +1395,13 @@ import { gsap } from "gsap";
         };
 
         const part = (
-            geo: THREE.BufferGeometry,
-            mat: THREE.Material,
+            geo: BufferGeometry,
+            mat: Material,
             x: number,
             y: number,
             z: number,
-        ): THREE.Mesh => {
-            const mesh = new THREE.Mesh(geo, mat);
+        ): Mesh => {
+            const mesh = new Mesh(geo, mat);
             mesh.position.set(x, y, z);
             mesh.castShadow = true;
             mesh.receiveShadow = true;
@@ -1378,11 +1410,7 @@ import { gsap } from "gsap";
         };
 
         // purple oval body
-        const bodyGeo = clayify(
-            new THREE.SphereGeometry(0.5, 72, 56),
-            0.035,
-            1.3,
-        );
+        const bodyGeo = clayify(new SphereGeometry(0.5, 72, 56), 0.035, 1.3);
         const body = part(bodyGeo, skinMat, 0, CENTER_Y, 0);
         body.scale.set(HX * 2, HY * 2, HZ * 2);
 
@@ -1403,7 +1431,7 @@ import { gsap } from "gsap";
         ];
         afro.forEach((p, i) => {
             const geo = clayify(
-                new THREE.SphereGeometry(p.r, 32, 24),
+                new SphereGeometry(p.r, 32, 24),
                 p.r * 0.22,
                 p.seed,
             );
@@ -1430,11 +1458,7 @@ import { gsap } from "gsap";
             [0.07, 0.6, 0.02],
             [0, 0.55, 0.017],
         ];
-        const freckleGeo = clayify(
-            new THREE.SphereGeometry(1, 14, 10),
-            0.02,
-            30.5,
-        );
+        const freckleGeo = clayify(new SphereGeometry(1, 14, 10), 0.02, 30.5);
         for (const [fx, fy, fr] of freckles) {
             const mesh = part(
                 freckleGeo,
@@ -1448,18 +1472,14 @@ import { gsap } from "gsap";
 
         // sad frown
         const frownGeo = clayify(
-            new THREE.TorusGeometry(0.08, 0.022, 10, 24, Math.PI),
+            new TorusGeometry(0.08, 0.022, 10, 24, Math.PI),
             0.004,
             8.1,
         );
         part(frownGeo, darkMat, 0, 0.47, surfZ(0, 0.47) + 0.012);
 
         // worried brows
-        const browGeo = clayify(
-            new THREE.SphereGeometry(0.06, 18, 14),
-            0.004,
-            31.2,
-        );
+        const browGeo = clayify(new SphereGeometry(0.06, 18, 14), 0.004, 31.2);
         const browL = part(
             browGeo,
             darkMat,
@@ -1485,7 +1505,7 @@ import { gsap } from "gsap";
         const frameZ = surfZ(eyeX, eyeY) + 0.03;
 
         const frameGeo = clayify(
-            new THREE.TorusGeometry(0.14, 0.04, 16, 40),
+            new TorusGeometry(0.14, 0.04, 16, 40),
             0.004,
             40.3,
         );
@@ -1495,7 +1515,7 @@ import { gsap } from "gsap";
         frameR.rotation.y = 0.12;
 
         const bridgeGeo = clayify(
-            new THREE.CylinderGeometry(0.028, 0.032, 0.12, 12, 4),
+            new CylinderGeometry(0.028, 0.032, 0.12, 12, 4),
             0.003,
             41.1,
         );
@@ -1509,7 +1529,7 @@ import { gsap } from "gsap";
         bridge.rotation.z = Math.PI / 2;
 
         const templeGeo = clayify(
-            new THREE.CylinderGeometry(0.026, 0.03, 0.52, 12, 6),
+            new CylinderGeometry(0.026, 0.03, 0.52, 12, 6),
             0.003,
             42.6,
         );
@@ -1532,7 +1552,7 @@ import { gsap } from "gsap";
 
         // eyes behind the lenses, looking down
         const scleraGeo = clayify(
-            new THREE.SphereGeometry(0.075, 24, 18),
+            new SphereGeometry(0.075, 24, 18),
             0.003,
             43.5,
         );
@@ -1542,7 +1562,7 @@ import { gsap } from "gsap";
         scleraR.scale.set(1, 1.05, 0.45);
 
         const pupilGeo = clayify(
-            new THREE.SphereGeometry(0.036, 18, 14),
+            new SphereGeometry(0.036, 18, 14),
             0.002,
             44.2,
         );
@@ -1581,9 +1601,9 @@ import { gsap } from "gsap";
         }
         const { renderer, scene, camera, actor, rig } = stage;
 
-        const raycaster = new THREE.Raycaster();
-        const ndc = new THREE.Vector2();
-        const dragPlane = new THREE.Plane();
+        const raycaster = new Raycaster();
+        const ndc = new Vector2();
+        const dragPlane = new Plane();
 
         type Drag =
             | {
@@ -1595,8 +1615,8 @@ import { gsap } from "gsap";
             | {
                   mode: "move";
                   pointerId: number;
-                  startPoint: THREE.Vector3;
-                  startPos: THREE.Vector3;
+                  startPoint: Vector3;
+                  startPos: Vector3;
               };
         let drag: Drag | null = null;
 
@@ -1608,10 +1628,10 @@ import { gsap } from "gsap";
             );
         };
 
-        const planePoint = (e: PointerEvent): THREE.Vector3 | null => {
+        const planePoint = (e: PointerEvent): Vector3 | null => {
             setNdc(e);
             raycaster.setFromCamera(ndc, camera);
-            const out = new THREE.Vector3();
+            const out = new Vector3();
             return raycaster.ray.intersectPlane(dragPlane, out) ? out : null;
         };
 
@@ -1625,10 +1645,10 @@ import { gsap } from "gsap";
             canvas.setPointerCapture(e.pointerId);
 
             if (hitActor) {
-                const normal = camera.getWorldDirection(new THREE.Vector3());
+                const normal = camera.getWorldDirection(new Vector3());
                 dragPlane.setFromNormalAndCoplanarPoint(
                     normal,
-                    new THREE.Vector3(
+                    new Vector3(
                         target.position.x,
                         target.position.y,
                         target.position.z,
@@ -1643,7 +1663,7 @@ import { gsap } from "gsap";
                     mode: "move",
                     pointerId: e.pointerId,
                     startPoint: p,
-                    startPos: new THREE.Vector3(
+                    startPos: new Vector3(
                         target.position.x,
                         target.position.y,
                         target.position.z,
@@ -1757,7 +1777,7 @@ import { gsap } from "gsap";
         placeCameraNow = placeCamera;
         placeCamera();
 
-        const clock = new THREE.Clock();
+        const clock = new Clock();
         let elapsed = 0;
 
         renderer.setAnimationLoop(() => {

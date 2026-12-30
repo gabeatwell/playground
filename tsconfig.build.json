@@ -4,6 +4,7 @@
         "noEmit": false,
         "rootDir": ".",
         "outDir": ".",
+        "removeComments": true,
     },
     "include": [
         "js/**/*.ts",
@@ -12,5 +13,5 @@
         "prototypes.ts",
         "types/**/*.d.ts",
     ],
-    "exclude": ["node_modules", "**/*.js", "scripts"],
+    "exclude": ["node_modules", "**/*.js", "scripts", "prototypes/clay-motion"],
 }
