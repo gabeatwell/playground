@@ -12,6 +12,8 @@ body {
 
 vertical-text {
     display: block;
+    font-family: "Uncial Antiqua", system-ui;
+    font-weight: 700;
 }
 
 .vertical-text-wrapper {
