@@ -1349,7 +1349,6 @@ import { gsap } from "gsap";
         const darkMat = clayMaterial("#17131f", bump, 0.5);
         const creamMat = clayMaterial("#f3ecdd", bump, 0.5);
         const freckleMat = clayMaterial("#c06a86", bump, 0.6);
-        const tearMat = clayMaterial("#9fc4e8", bump, 0.4);
 
         const HX = 0.46; // oval half-width
         const HY = 0.64; // oval half-height
@@ -1454,21 +1453,6 @@ import { gsap } from "gsap";
             8.1,
         );
         part(frownGeo, darkMat, 0, 0.47, surfZ(0, 0.47) + 0.012);
-
-        // single tear on the left cheek, below the glasses
-        const tearGeo = clayify(
-            new THREE.SphereGeometry(0.04, 16, 12),
-            0.002,
-            9.4,
-        );
-        const tear = part(
-            tearGeo,
-            tearMat,
-            -0.33,
-            0.57,
-            surfZ(-0.33, 0.57) + 0.015,
-        );
-        tear.scale.set(0.7, 1.2, 0.5);
 
         // worried brows
         const browGeo = clayify(
