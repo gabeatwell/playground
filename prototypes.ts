@@ -3,6 +3,13 @@
 // <meta name="description|tags|date">, then run:  pnpm run manifest
 window.PROTOTYPES = [
   {
+    slug: "clay-motion",
+    title: "Knead — claymation editor",
+    description: "Animate a three.js object on a GSAP keyframe timeline. You can export the gsap after editing the position, rotation, and scale of the object.",
+    tags: ["JS/WebGL", "three.js", "GSAP", "UI"],
+    date: "Dec 2026"
+  },
+  {
     slug: "image-transitions",
     title: "Image Transitions",
     description: "You can expand, delete, and restore images!",

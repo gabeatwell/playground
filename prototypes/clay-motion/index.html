@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Knead — claymation editor</title>
+        <meta
+            name="description"
+            content="Animate a three.js object on a GSAP keyframe timeline. You can export the gsap after editing the position, rotation, and scale of the object."
+        />
+        <meta name="tags" content="JS/WebGL, three.js, GSAP, UI" />
+        <meta name="date" content="2026-12-30" />
+        <link rel="stylesheet" href="./styles.css" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+                    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/index.js"
+                }
+            }
+        </script>
+        <script type="module" src="./script.js"></script>
+    </head>
+    <body>
+        <div class="app">
+            <header class="topbar">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <div class="brand-text">
+                        <h1>Knead</h1>
+                        <p>claymation motion editor</p>
+                    </div>
+                </div>
+                <div class="top-actions">
+                    <button class="ghost" id="resetViewBtn" type="button">
+                        Reset view
+                    </button>
+                    <button class="ghost" id="resetDemoBtn" type="button">
+                        Load demo
+                    </button>
+                    <button class="solid" id="exportBtn" type="button">
+                        Export GSAP
+                    </button>
+                </div>
+            </header>
+
+            <main class="workspace">
+                <section
+                    class="viewport"
+                    id="viewport"
+                    aria-label="Clay character preview"
+                >
+                    <canvas
+                        id="scene"
+                        aria-label="Live 3D sad purple clay character with a red afro, freckles and thick black glasses. Drag it to pose it, drag the backdrop to orbit."
+                    ></canvas>
+                    <div class="stage-hint" aria-hidden="true">
+                        Drag the oval to pose · drag the backdrop to orbit ·
+                        scroll to zoom
+                    </div>
+                    <div class="stop-badge" id="stopBadge" hidden>
+                        12 fps stop-motion
+                    </div>
+                    <div class="gl-fallback" id="glFallback" hidden>
+                        <strong>WebGL isn't available in this browser.</strong>
+                        <span
+                            >The inspector and timeline still work, but the 3D
+                            preview is off.</span
+                        >
+                    </div>
+                </section>
+
+                <aside class="inspector" aria-label="Pose inspector">
+                    <div class="insp-head">
+                        <h2>Pose</h2>
+                        <span class="key-state" id="keyState"
+                            >Auto-key on edit</span
+                        >
+                    </div>
+                    <div class="group">
+                        <h3>Position <span>x · y · z</span></h3>
+                        <div class="rows" id="rowsPos"></div>
+                    </div>
+                    <div class="group">
+                        <h3>Rotation <span>degrees</span></h3>
+                        <div class="rows" id="rowsRot"></div>
+                    </div>
+                    <div class="group">
+                        <h3>Scale <span>squash &amp; stretch</span></h3>
+                        <div class="rows" id="rowsScl"></div>
+                    </div>
+                    <div class="insp-actions">
+                        <button class="solid" id="addKeyBtn" type="button">
+                            Add key at playhead
+                        </button>
+                        <button class="ghost" id="deleteKeyBtn" type="button">
+                            Delete key
+                        </button>
+                    </div>
+                </aside>
+
+                <section class="timeline" aria-label="Timeline">
+                    <div class="transport">
+                        <button
+                            class="play-btn"
+                            id="playBtn"
+                            type="button"
+                            aria-label="Play"
+                        >
+                            <svg
+                                class="ic-play"
+                                viewBox="0 0 24 24"
+                                fill="currentColor"
+                                aria-hidden="true"
+                            >
+                                <path d="M8 5v14l11-7z" />
+                            </svg>
+                            <svg
+                                class="ic-pause"
+                                viewBox="0 0 24 24"
+                                fill="currentColor"
+                                aria-hidden="true"
+                            >
+                                <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                            </svg>
+                        </button>
+                        <span class="time" id="timeReadout">0.00s / 3.00s</span>
+                        <button
+                            class="toggle"
+                            id="loopBtn"
+                            type="button"
+                            aria-pressed="true"
+                        >
+                            Loop
+                        </button>
+                        <button
+                            class="toggle"
+                            id="stopBtn"
+                            type="button"
+                            aria-pressed="false"
+                        >
+                            Stop-motion
+                        </button>
+                        <label class="field" for="easeSelect">
+                            <span>Ease into key</span>
+                            <select id="easeSelect"></select>
+                        </label>
+                        <label class="field duration" for="durationSelect">
+                            <span>Length</span>
+                            <select id="durationSelect">
+                                <option value="2">2s</option>
+                                <option value="3" selected>3s</option>
+                                <option value="4">4s</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="track-wrap">
+                        <div class="ruler" id="ruler" aria-hidden="true"></div>
+                        <div
+                            class="lane"
+                            id="lane"
+                            tabindex="0"
+                            role="slider"
+                            aria-label="Playhead position"
+                            aria-valuemin="0"
+                            aria-valuemax="3"
+                            aria-valuenow="0"
+                            aria-valuetext="0.00 seconds"
+                        >
+                            <div class="keys" id="keys"></div>
+                            <div
+                                class="playhead"
+                                id="playhead"
+                                aria-hidden="true"
+                            ></div>
+                        </div>
+                    </div>
+                    <p class="tl-hint">
+                        Click the track to move the playhead · drag a key to
+                        retime it · arrow keys scrub, Delete removes the key at
+                        the playhead
+                    </p>
+                </section>
+            </main>
+        </div>
+
+        <dialog class="code-dialog" id="codeDialog" aria-labelledby="codeTitle">
+            <form method="dialog" class="dialog-head">
+                <h2 id="codeTitle">GSAP timeline</h2>
+                <button class="icon-btn" value="close" aria-label="Close">
+                    ×
+                </button>
+            </form>
+            <p class="dialog-note">
+                Paste this into your project — it recreates the clay animation
+                on any three.js group.
+            </p>
+            <pre><code id="codeOut"></code></pre>
+            <div class="dialog-actions">
+                <button class="solid" id="copyCodeBtn" type="button">
+                    Copy code
+                </button>
+                <span class="copy-state" id="copyState" role="status"></span>
+            </div>
+        </dialog>
+
+        <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    </body>
+</html>
