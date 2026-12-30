@@ -2,14 +2,22 @@
     "name": "playground",
     "version": "0.0.0",
     "private": true,
+    "type": "module",
     "scripts": {
-        "dev": "live-server --port=5173 --host=0.0.0.0",
-        "manifest": "node scripts/build-manifest.mjs",
-        "watch": "node scripts/build-manifest.mjs --watch",
-        "deploy": "node scripts/deploy.mjs"
+        "build": "tsx scripts/build-manifest.ts && tsc -p tsconfig.build.json",
+        "typecheck": "tsc -p tsconfig.json",
+        "dev": "pnpm run build && live-server --port=5173 --host=0.0.0.0",
+        "build:watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+        "manifest": "pnpm run build",
+        "watch": "tsx scripts/build-manifest.ts --watch",
+        "new": "tsx scripts/new.ts",
+        "deploy": "tsx scripts/deploy.ts"
     },
     "devDependencies": {
+        "@types/node": "^22.10.2",
         "codemirror": "5",
-        "live-server": "^1.2.2"
+        "live-server": "^1.2.2",
+        "tsx": "^4.19.2",
+        "typescript": "^5.7.2"
     }
 }

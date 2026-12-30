@@ -1,13 +1,17 @@
-#!/usr/bin/env node
-// -----------Usage: pnpm run deploy "your commit message"---------------
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const run = (cmd, args) =>
-    execFileSync(cmd, args, { cwd: root, stdio: "inherit" });
-const capture = (cmd, args) =>
+
+const run = (cmd: string, args: string[], shell = false): void => {
+    execFileSync(cmd, args, {
+        cwd: root,
+        stdio: "inherit",
+        shell: shell && process.platform === "win32",
+    });
+};
+const capture = (cmd: string, args: string[]): string =>
     execFileSync(cmd, args, { cwd: root, encoding: "utf8" });
 
 const msg =
@@ -15,8 +19,8 @@ const msg =
     "prototypes: update " +
         new Date().toISOString().slice(0, 16).replace("T", " ");
 
-// 1. regenerate the manifest
-run(process.execPath, ["scripts/build-manifest.mjs"]);
+// 1. regenerate the manifest and compile the TypeScript
+run("pnpm", ["run", "manifest"], true);
 
 // 2. stage everything (adds AND deletions; node_modules is gitignored so it's skipped)
 run("git", ["add", "-A"]);

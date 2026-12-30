@@ -1,32 +1,39 @@
 (() => {
-    const root = document.documentElement;
-    const stiffness = document.getElementById("stiffness");
-    const damping = document.getElementById("damping");
-    const stiffnessOut = document.getElementById("stiffnessOut");
-    const dampingOut = document.getElementById("dampingOut");
-    const resp = document.getElementById("resp");
-    const respEase = document.getElementById("respEase");
-    const playhead = document.getElementById("playhead");
-    const dot = document.getElementById("dot");
-    const codeEl = document.getElementById("code");
-    const copyBtn = document.getElementById("copy");
-    const statusEl = document.getElementById("status");
-    const supportNote = document.getElementById("support");
-    const rail = document.getElementById("rail");
-    const ball = document.getElementById("ball");
-    const marker = document.getElementById("marker");
-    const playBtn = document.getElementById("play");
-    const statDur = document.getElementById("statDur");
-    const statOver = document.getElementById("statOver");
-    const statRegime = document.getElementById("statRegime");
-    const swEase = document.querySelector(".sw-ease");
-    const swSpring = document.querySelector(".sw-spring");
+    type Curve = { xs: number[]; ms: number };
+    type Sim = Curve & { peak: number };
 
-    const supportsLinear =
+    const byId = <T extends Element>(id: string): T =>
+        document.getElementById(id) as unknown as T;
+
+    const root = document.documentElement;
+    const stiffness = byId<HTMLInputElement>("stiffness");
+    const damping = byId<HTMLInputElement>("damping");
+    const stiffnessOut = byId<HTMLOutputElement>("stiffnessOut");
+    const dampingOut = byId<HTMLOutputElement>("dampingOut");
+    const resp = byId<SVGPolylineElement>("resp");
+    const respEase = byId<SVGPolylineElement>("respEase");
+    const playhead = byId<SVGLineElement>("playhead");
+    const dot = byId<SVGCircleElement>("dot");
+    const codeEl = byId<HTMLElement>("code");
+    const copyBtn = byId<HTMLButtonElement>("copy");
+    const statusEl = byId<HTMLElement>("status");
+    const supportNote = byId<HTMLElement>("support");
+    const rail = byId<HTMLElement>("rail");
+    const ball = byId<HTMLElement>("ball");
+    const marker = byId<HTMLElement>("marker");
+    const playBtn = byId<HTMLButtonElement>("play");
+    const statDur = byId<HTMLElement>("statDur");
+    const statOver = byId<HTMLElement>("statOver");
+    const statRegime = byId<HTMLElement>("statRegime");
+    const swEase = document.querySelector(".sw-ease") as HTMLButtonElement;
+    const swSpring = document.querySelector(".sw-spring") as HTMLButtonElement;
+
+    const supportsLinear = Boolean(
         window.CSS &&
-        CSS.supports("transition-timing-function", "linear(0, 1)");
+        CSS.supports("transition-timing-function", "linear(0, 1)"),
+    );
     const FALLBACK = "cubic-bezier(0.34, 1.56, 0.64, 1)";
-    const r3 = (v) => String(+v.toFixed(3));
+    const r3 = (v: number): string => String(+v.toFixed(3));
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const GX0 = 2;
@@ -35,16 +42,21 @@
     const SCALE = 70;
     const EASE_MS = 200;
 
-    let sim = null;
+    let sim: Sim | null = null;
     let raf = 0;
     let atEnd = false;
 
-    function cubicBezier(x1, y1, x2, y2) {
-        const bx = (u) =>
+    function cubicBezier(
+        x1: number,
+        y1: number,
+        x2: number,
+        y2: number,
+    ): (t: number) => number {
+        const bx = (u: number): number =>
             3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3;
-        const by = (u) =>
+        const by = (u: number): number =>
             3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3;
-        return (t) => {
+        return (t: number): number => {
             let lo = 0;
             let hi = 1;
             let u = t;
@@ -57,18 +69,16 @@
         };
     }
 
-    // CSS `ease` sampled at the same rate as the spring simulation.
-    const easeCurve = (() => {
+    const easeCurve: Curve = (() => {
         const f = cubicBezier(0.25, 0.1, 0.25, 1);
         const steps = Math.round((EASE_MS * 240) / 1000);
-        const xs = [];
+        const xs: number[] = [];
         for (let i = 0; i <= steps; i++)
             xs.push(i === steps ? 1 : f(i / steps));
         return { xs, ms: EASE_MS };
     })();
 
-    // Step response of a mass-spring-damper (mass = 1) travelling from 0 to 1.
-    function simulate(k, c) {
+    function simulate(k: number, c: number): Curve {
         const dt = 1 / 240;
         const maxSteps = 4 * 240;
         let x = 0;
@@ -85,33 +95,33 @@
         return { xs: xs.slice(0, end + 1), ms: Math.round(end * dt * 1000) };
     }
 
-    function graphPoints(curve, n) {
+    function graphPoints(curve: Curve, n: number): string {
         const xs = curve.xs;
         return Array.from({ length: n }, (_, i) => {
             const idx = Math.round((i / (n - 1)) * (xs.length - 1));
-            const v = Math.min(Math.max(xs[idx], -0.2), 1.4);
+            const v = Math.min(Math.max(xs[idx]!, -0.2), 1.4);
             const x = GX0 + (i / (n - 1)) * (GX1 - GX0);
             return r3(x) + "," + r3(GY0 - v * SCALE);
         }).join(" ");
     }
 
-    function metrics() {
+    function metrics(): { pad: number; travel: number } {
         const pad = 14;
         const room = Math.max(
             0,
             rail.clientWidth - pad * 2 - ball.offsetWidth - 10,
         );
-        return { pad, travel: room / Math.max(1, sim.peak) };
+        return { pad, travel: room / Math.max(1, sim!.peak) };
     }
 
-    function stop() {
+    function stop(): void {
         cancelAnimationFrame(raf);
         raf = 0;
         playhead.classList.remove("on");
         dot.classList.remove("on");
     }
 
-    function place() {
+    function place(): void {
         if (!sim) return;
         const { pad, travel } = metrics();
         marker.style.left = pad + travel + "px";
@@ -121,7 +131,7 @@
         ball.classList.remove("no-anim");
     }
 
-    function trace(curve, dir = 1) {
+    function trace(curve: Curve, dir = 1): void {
         stop();
         const { xs, ms } = curve;
         const dt = ms / (xs.length - 1);
@@ -129,10 +139,10 @@
         playhead.classList.add("on");
         dot.classList.add("on");
 
-        const step = (now) => {
+        const step = (now: number): void => {
             const t = Math.min(now - t0, ms);
             const i = Math.min(xs.length - 1, Math.round(t / dt));
-            const raw = xs[i];
+            const raw = xs[i]!;
             const v = dir < 0 ? 1 - raw : raw;
             const clamped = Math.min(Math.max(v, -0.2), 1.4);
             const x = GX0 + (t / ms) * (GX1 - GX0);
@@ -152,8 +162,7 @@
         raf = requestAnimationFrame(step);
     }
 
-    // Run the knob from the opposite end back to its current state.
-    function retrigger(sw) {
+    function retrigger(sw: HTMLElement): boolean {
         const checked = sw.getAttribute("aria-checked") === "true";
         sw.classList.add("no-anim");
         sw.setAttribute("aria-checked", String(!checked));
@@ -163,7 +172,7 @@
         return checked;
     }
 
-    function play() {
+    function play(): void {
         if (!sim) return;
         stop();
         const { pad, travel } = metrics();
@@ -181,22 +190,22 @@
         trace(sim, checked ? 1 : -1);
     }
 
-    function build() {
+    function build(): void {
         const k = Number(stiffness.value);
         const c = Number(damping.value);
-        stiffnessOut.textContent = k;
-        dampingOut.textContent = c;
+        stiffnessOut.textContent = String(k);
+        dampingOut.textContent = String(c);
 
         const { xs, ms } = simulate(k, c);
         const n = 48;
-        const samples = [];
+        const samples: number[] = [];
         for (let i = 0; i < n; i++) {
             const idx = Math.round((i / (n - 1)) * (xs.length - 1));
-            samples.push(i === n - 1 ? 1 : xs[idx]);
+            samples.push(i === n - 1 ? 1 : xs[idx]!);
         }
         let peak = 1;
         for (let i = 0; i < xs.length; i++) {
-            if (xs[i] > peak) peak = xs[i];
+            if (xs[i]! > peak) peak = xs[i]!;
         }
 
         const ease = supportsLinear
@@ -204,9 +213,9 @@
             : FALLBACK;
         root.style.setProperty("--spring-ease", ease);
         root.style.setProperty("--spring-dur", ms + "ms");
-        supportNote.hidden = !!supportsLinear;
+        supportNote.hidden = supportsLinear;
 
-        resp.setAttribute("points", graphPoints({ xs }, n));
+        resp.setAttribute("points", graphPoints({ xs, ms }, n));
 
         const zeta = c / (2 * Math.sqrt(k));
         const overshoot = Math.max(0, (peak - 1) * 100);
@@ -235,16 +244,16 @@
         el.addEventListener("change", play);
     });
 
-    document.querySelectorAll(".preset").forEach((btn) => {
+    document.querySelectorAll<HTMLButtonElement>(".preset").forEach((btn) => {
         btn.addEventListener("click", () => {
-            stiffness.value = btn.dataset.k;
-            damping.value = btn.dataset.c;
+            stiffness.value = btn.dataset.k ?? "";
+            damping.value = btn.dataset.c ?? "";
             build();
             play();
         });
     });
 
-    document.querySelectorAll(".sw").forEach((sw) => {
+    document.querySelectorAll<HTMLButtonElement>(".sw").forEach((sw) => {
         sw.addEventListener("click", () => {
             const next = sw.getAttribute("aria-checked") !== "true";
             sw.setAttribute("aria-checked", String(next));
@@ -258,10 +267,10 @@
 
     copyBtn.addEventListener("click", async () => {
         try {
-            await navigator.clipboard.writeText(codeEl.textContent);
+            await navigator.clipboard.writeText(codeEl.textContent ?? "");
             copyBtn.textContent = "Copied";
             statusEl.textContent = "Copied to clipboard";
-        } catch (err) {
+        } catch {
             statusEl.textContent =
                 "Could not copy. Select the code and copy it manually.";
         }

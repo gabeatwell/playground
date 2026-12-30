@@ -1,65 +1,85 @@
 (() => {
-    const S = 200,
-        X0 = 50,
-        Y0 = 310;
-    const Y_MIN = -0.5,
-        Y_MAX = 1.5;
+    const S = 200;
+    const X0 = 50;
+    const Y0 = 310;
+    const Y_MIN = -0.5;
+    const Y_MAX = 1.5;
 
-    const svg = document.getElementById("plot");
-    const curve = document.getElementById("curve");
-    const handles = [
+    const byId = <T extends Element>(id: string): T =>
+        document.getElementById(id) as unknown as T;
+
+    const svg = byId<SVGSVGElement>("plot");
+    const curve = byId<SVGPathElement>("curve");
+
+    interface Handle {
+        n: 1 | 2;
+        el: SVGCircleElement;
+        arm: SVGLineElement;
+        dragging: boolean;
+    }
+
+    const handles: Handle[] = [
         {
             n: 1,
-            el: document.getElementById("h1"),
-            arm: document.getElementById("arm1"),
+            el: byId<SVGCircleElement>("h1"),
+            arm: byId<SVGLineElement>("arm1"),
+            dragging: false,
         },
         {
             n: 2,
-            el: document.getElementById("h2"),
-            arm: document.getElementById("arm2"),
+            el: byId<SVGCircleElement>("h2"),
+            arm: byId<SVGLineElement>("arm2"),
+            dragging: false,
         },
     ];
-    const cssEl = document.getElementById("css");
-    const copyBtn = document.getElementById("copy");
-    const statusEl = document.getElementById("status");
-    const dot = document.getElementById("dot");
-    const box = document.getElementById("box");
-    const track = document.getElementById("track");
-    const dur = document.getElementById("dur");
-    const durOut = document.getElementById("durOut");
-    const playBtn = document.getElementById("play");
 
-    const state = { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 };
+    const cssEl = byId<HTMLElement>("css");
+    const copyBtn = byId<HTMLButtonElement>("copy");
+    const statusEl = byId<HTMLElement>("status");
+    const dot = byId<HTMLDivElement>("dot");
+    const box = byId<HTMLDivElement>("box");
+    const track = byId<HTMLElement>("track");
+    const dur = byId<HTMLInputElement>("dur");
+    const durOut = byId<HTMLOutputElement>("durOut");
+    const playBtn = byId<HTMLButtonElement>("play");
 
-    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-    const fmt = (n) => String(+n.toFixed(2));
-    const px = (x) => X0 + x * S;
-    const py = (y) => Y0 - y * S;
-    const easing = () =>
+    type State = { x1: number; y1: number; x2: number; y2: number };
+    const state: State = { x1: 0.25, y1: 0.1, x2: 0.25, y2: 1 };
+
+    const clamp = (v: number, lo: number, hi: number): number =>
+        Math.min(hi, Math.max(lo, v));
+    const fmt = (n: number): string => String(+n.toFixed(2));
+    const px = (x: number): number => X0 + x * S;
+    const py = (y: number): number => Y0 - y * S;
+    const easing = (): string =>
         `cubic-bezier(${fmt(state.x1)}, ${fmt(state.y1)}, ${fmt(state.x2)}, ${fmt(state.y2)})`;
 
-    function draw() {
+    function draw(): void {
         curve.setAttribute(
             "d",
             `M${px(0)} ${py(0)} C${px(state.x1)} ${py(state.y1)}, ${px(state.x2)} ${py(state.y2)}, ${px(1)} ${py(1)}`,
         );
         handles.forEach((h) => {
-            const x = state["x" + h.n];
-            const y = state["y" + h.n];
-            h.el.setAttribute("cx", px(x));
-            h.el.setAttribute("cy", py(y));
+            const xKey = `x${h.n}` as "x1" | "x2";
+            const yKey = `y${h.n}` as "y1" | "y2";
+            const x = state[xKey];
+            const y = state[yKey];
+            h.el.setAttribute("cx", String(px(x)));
+            h.el.setAttribute("cy", String(py(y)));
             h.el.setAttribute("aria-valuenow", fmt(x));
             h.el.setAttribute("aria-valuetext", `x ${fmt(x)}, y ${fmt(y)}`);
-            h.arm.setAttribute("x2", px(x));
-            h.arm.setAttribute("y2", py(y));
+            h.arm.setAttribute("x2", String(px(x)));
+            h.arm.setAttribute("y2", String(py(y)));
         });
         cssEl.textContent = easing();
     }
 
     // Playback
-    let dotAnim, boxAnim, playTimer;
+    let dotAnim: Animation | null = null;
+    let boxAnim: Animation | null = null;
+    let playTimer: number | undefined;
 
-    function play() {
+    function play(): void {
         const ms = Number(dur.value);
         const travel = Math.max(0, track.clientWidth - dot.offsetWidth);
         const ease = easing();
@@ -81,17 +101,18 @@
         );
     }
 
-    function schedulePlay() {
+    function schedulePlay(): void {
         clearTimeout(playTimer);
-        playTimer = setTimeout(play, 250);
+        playTimer = window.setTimeout(play, 250);
     }
 
-    // Pointer dragging
-    function toValue(evt) {
+    function toValue(evt: PointerEvent): { x: number; y: number } {
         const pt = svg.createSVGPoint();
         pt.x = evt.clientX;
         pt.y = evt.clientY;
-        const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const p = pt.matrixTransform(ctm.inverse());
         return {
             x: clamp((p.x - X0) / S, 0, 1),
             y: clamp((Y0 - p.y) / S, Y_MIN, Y_MAX),
@@ -99,8 +120,6 @@
     }
 
     handles.forEach((h) => {
-        h.dragging = false;
-
         h.el.addEventListener("pointerdown", (e) => {
             h.el.setPointerCapture(e.pointerId);
             h.dragging = true;
@@ -111,12 +130,12 @@
         h.el.addEventListener("pointermove", (e) => {
             if (!h.dragging) return;
             const v = toValue(e);
-            state["x" + h.n] = v.x;
-            state["y" + h.n] = v.y;
+            state[`x${h.n}` as "x1" | "x2"] = v.x;
+            state[`y${h.n}` as "y1" | "y2"] = v.y;
             draw();
         });
 
-        const stop = () => {
+        const stop = (): void => {
             if (!h.dragging) return;
             h.dragging = false;
             play();
@@ -134,37 +153,40 @@
             else if (e.key === "ArrowDown") dy = -step;
             else return;
             e.preventDefault();
-            state["x" + h.n] = clamp(state["x" + h.n] + dx, 0, 1);
-            state["y" + h.n] = clamp(state["y" + h.n] + dy, Y_MIN, Y_MAX);
+            const xKey = `x${h.n}` as "x1" | "x2";
+            const yKey = `y${h.n}` as "y1" | "y2";
+            state[xKey] = clamp(state[xKey] + dx, 0, 1);
+            state[yKey] = clamp(state[yKey] + dy, Y_MIN, Y_MAX);
             draw();
             schedulePlay();
         });
     });
 
-    // Presets
-    document.querySelectorAll("[data-curve]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const [x1, y1, x2, y2] = btn.dataset.curve.split(",").map(Number);
-            Object.assign(state, { x1, y1, x2, y2 });
-            draw();
-            play();
+    document
+        .querySelectorAll<HTMLButtonElement>("[data-curve]")
+        .forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const [x1, y1, x2, y2] = (btn.dataset.curve ?? "")
+                    .split(",")
+                    .map(Number);
+                Object.assign(state, { x1, y1, x2, y2 });
+                draw();
+                play();
+            });
         });
-    });
 
-    // Duration and play
     dur.addEventListener("input", () => {
         durOut.textContent = dur.value + " ms";
         schedulePlay();
     });
     playBtn.addEventListener("click", play);
 
-    // Copy
     copyBtn.addEventListener("click", async () => {
         try {
             await navigator.clipboard.writeText(easing());
             copyBtn.textContent = "Copied";
             statusEl.textContent = "Copied to clipboard";
-        } catch (err) {
+        } catch {
             statusEl.textContent =
                 "Could not copy. Select the value and copy it manually.";
         }

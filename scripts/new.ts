@@ -1,8 +1,3 @@
-#!/usr/bin/env node
-// Usage: node scripts/new.mjs my-prototype-name
-// Creates prototypes/<name>/index.html from template/index.html
-// and adds an entry at the top of prototypes.js.
-
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -11,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const slug = process.argv[2];
 
 if (!slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) {
-    console.error("Usage: node scripts/new.mjs my-prototype-name");
+    console.error("Usage: pnpm run new -- my-prototype-name");
     console.error("Use lowercase letters, numbers and dashes only.");
     process.exit(1);
 }
@@ -26,19 +21,19 @@ if (exists) {
     process.exit(1);
 }
 
-const registryPath = path.join(root, "prototypes.js");
+const registryPath = path.join(root, "prototypes.ts");
 const registry = await readFile(registryPath, "utf8");
 const marker = "window.PROTOTYPES = [\n";
 if (!registry.includes(marker)) {
     console.error(
-        'Could not find "window.PROTOTYPES = [" in prototypes.js. Add the entry by hand.',
+        'Could not find "window.PROTOTYPES = [" in prototypes.ts. Add the entry by hand.',
     );
     process.exit(1);
 }
 
 const title = slug
     .split("-")
-    .map((w) => w[0].toUpperCase() + w.slice(1))
+    .map((w) => w[0]!.toUpperCase() + w.slice(1))
     .join(" ");
 const date = new Date().toLocaleDateString("en-US", {
     month: "short",
@@ -58,15 +53,15 @@ await writeFile(
 
 const entry =
     `  {\n` +
-    `    slug: '${slug}',\n` +
-    `    title: '${title}',\n` +
-    `    description: 'Describe what this does in one line.',\n` +
-    `    tags: ['CSS'],\n` +
-    `    date: '${date}'\n` +
+    `    slug: ${JSON.stringify(slug)},\n` +
+    `    title: ${JSON.stringify(title)},\n` +
+    `    description: "Describe what this does in one line.",\n` +
+    `    tags: ["CSS"],\n` +
+    `    date: ${JSON.stringify(date)}\n` +
     `  },\n`;
 await writeFile(registryPath, registry.replace(marker, marker + entry));
 
 console.log(`Created prototypes/${slug}/index.html`);
 console.log(
-    "Next: edit the description and tags in prototypes.js, then build your idea.",
+    "Next: edit the description and tags in prototypes.ts, then build your idea.",
 );
