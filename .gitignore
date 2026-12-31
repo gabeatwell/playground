@@ -5,3 +5,4 @@ node_modules/
 js/*.js
 editor/*.js
 prototypes/*/script.js
+prototypes/*/chunk-*.js

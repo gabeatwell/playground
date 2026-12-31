@@ -7,7 +7,7 @@
         "typecheck": "tsc -p tsconfig.json",
         "dev": "pnpm run build && live-server --port=5173 --host=0.0.0.0",
         "build": "tsx scripts/build-manifest.ts && pnpm run typecheck && tsc -p tsconfig.build.json && pnpm run minify && pnpm run bundle:clay && pnpm run bundle:gsap",
-        "bundle:clay": "esbuild prototypes/clay-motion/script.ts --bundle --format=esm --minify --target=es2022 --outfile=prototypes/clay-motion/script.js",
+        "bundle:clay": "esbuild prototypes/clay-motion/script.ts --bundle --format=esm --splitting --minify --target=es2022 --outdir=prototypes/clay-motion --entry-names=script --chunk-names=chunk-[hash]",
         "bundle:gsap": "esbuild prototypes/expanding-bottom-nav/script.ts prototypes/image-zoom/script.ts prototypes/mobile-video/script.ts prototypes/vertical-text/script.ts --bundle --format=iife --minify --target=es2022 --outdir=prototypes",
         "manifest": "pnpm run build",
         "watch": "tsx scripts/build-manifest.ts --watch",
