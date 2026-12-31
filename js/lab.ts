@@ -11,8 +11,27 @@
     const openEl = document.getElementById("open") as HTMLAnchorElement;
     const sizeButtons =
         document.querySelectorAll<HTMLButtonElement>(".sizes button");
+    const placeholder = document.getElementById("placeholder") as HTMLElement;
 
     let currentSlug: string | null = null;
+
+    function showPlaceholder() {
+        currentSlug = null;
+        frame.hidden = true;
+        frame.removeAttribute("src");
+        frame.removeAttribute("srcdoc");
+        placeholder.hidden = false;
+        frame.title = "Prototype preview";
+        nameEl.textContent = "Pick a prototype";
+        noteEl.textContent = "Choose one from the list to load a live preview.";
+        document.title = "Atwell Playground";
+        openEl.hidden = true;
+        openEl.removeAttribute("href");
+
+        list.querySelectorAll<HTMLAnchorElement>(".item").forEach((a) => {
+            a.removeAttribute("aria-current");
+        });
+    }
 
     function renderList(): void {
         list.innerHTML = "";
@@ -58,15 +77,25 @@
     }
 
     function select(slug: string): void {
-        const p = items.find((x) => x.slug === slug) || items[0];
-        if (!p || p.slug === currentSlug) return;
+        const p = items.find((x) => x.slug === slug);
+        if (!p) {
+            showPlaceholder();
+            return;
+        }
+        if (p.slug === currentSlug) return;
+
         currentSlug = p.slug;
 
+        // Only now do we load the prototype
         const url = "prototypes/" + p.slug + "/index.html";
+        placeholder.hidden = true;
+        frame.hidden = false;
+        frame.removeAttribute("srcdoc");
         frame.src = url;
         frame.title = p.title + " preview";
         nameEl.textContent = p.title;
         noteEl.textContent = p.description;
+        openEl.hidden = false;
         openEl.href = url;
         document.title = p.title + " | Prototype lab";
 
@@ -76,7 +105,12 @@
     }
 
     function fromHash(): void {
-        select(decodeURIComponent(location.hash.slice(1)));
+        const hash = decodeURIComponent(location.hash.slice(1));
+        if (!hash) {
+            showPlaceholder();
+            return;
+        }
+        select(hash);
     }
 
     sizeButtons.forEach((btn) => {
@@ -91,12 +125,11 @@
     });
 
     renderList();
+
     if (items.length) {
         fromHash();
         window.addEventListener("hashchange", fromHash);
     } else {
-        nameEl.textContent = "Nothing here yet";
-        noteEl.textContent = "Your prototypes will show up here.";
-        openEl.hidden = true;
+        showPlaceholder();
     }
 })();

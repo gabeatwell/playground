@@ -11,6 +11,7 @@
         "bundle:gsap": "esbuild prototypes/expanding-bottom-nav/script.ts prototypes/image-zoom/script.ts prototypes/mobile-video/script.ts prototypes/vertical-text/script.ts --bundle --format=iife --minify --target=es2022 --outdir=prototypes",
         "manifest": "pnpm run build",
         "watch": "tsx scripts/build-manifest.ts --watch",
+        "watch:lab": "tsc -p tsconfig.build.json --watch",
         "new": "tsx scripts/new.ts",
         "minify": "esbuild prototypes/*/script.js js/*.js editor/*.js --minify --target=es2022 --outdir=. --allow-overwrite --log-level=warning",
         "deploy": "tsx scripts/deploy.ts"

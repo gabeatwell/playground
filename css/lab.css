@@ -316,6 +316,39 @@ body {
     display: flex;
     justify-content: center;
     background: var(--paper);
+
+    .placeholder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.05rem;
+        width: var(--frame-w, 100%);
+        max-width: 100%;
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: clamp(1rem, 1.5vw, 1.8rem);
+        font-weight: 600;
+        text-align: center;
+        transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+        }
+
+        &[hidden] {
+            display: none;
+        }
+
+        & .placeholder-title {
+            font-family: var(--font-mono);
+            font-size: clamp(1.4rem, 2.7vw, 3.2rem);
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0;
+            padding: 0;
+        }
+    }
 }
 
 #frame {
@@ -328,6 +361,10 @@ body {
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;
+    }
+
+    &[hidden] {
+        display: none;
     }
 }
 
